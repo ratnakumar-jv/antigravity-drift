@@ -79,6 +79,167 @@
         "############",
       ],
     },
+    {
+      number: 6,
+      name: "Wormhole Gate",
+      subtitle: "Enter an 'O' wormhole to warp across the station while keeping momentum.",
+      par: 7,
+      grid: [
+        "##########",
+        "#@...O...#",
+        "#.X.X+..O#",
+        "#.#*..#.*#",
+        "##...###.#",
+        "#..+..#.E#",
+        "##########",
+      ],
+    },
+    {
+      number: 7,
+      name: "Phase Shift",
+      subtitle: "Use a wormhole jump to breach a sealed bulkhead lane.",
+      par: 10,
+      grid: [
+        "###########",
+        "#@O...#.#+#",
+        "#....#.X#.#",
+        "##..+..XX*#",
+        "#.#*.#....#",
+        "#..##O...E#",
+        "###########",
+      ],
+    },
+    {
+      number: 8,
+      name: "Gravity Well",
+      subtitle: "Chain magnetic clamps and multi-warp rebounds around plasma vents.",
+      par: 11,
+      grid: [
+        "###########",
+        "#@..*X....#",
+        "#.#X.##..X#",
+        "#...+O.#..#",
+        "#.*#O.+..+#",
+        "##..X*#...#",
+        "#.##.#...E#",
+        "###########",
+      ],
+    },
+    {
+      number: 9,
+      name: "Solar Flare",
+      subtitle: "Thread narrow plasma shields using a precision wormhole drop.",
+      par: 12,
+      grid: [
+        "###########",
+        "#@.O......#",
+        "##+.#X..+##",
+        "#.#XO.#X*.#",
+        "###.X..#.+#",
+        "#..#X#..#.#",
+        "#.**.....E#",
+        "###########",
+      ],
+    },
+    {
+      number: 10,
+      name: "Twin Bulkhead",
+      subtitle: "Two sealed chambers linked only by a quantum wormhole conduit.",
+      par: 13,
+      grid: [
+        "###########",
+        "#@.O###.+*#",
+        "#.*..#...O#",
+        "#..*.#.#+.#",
+        "#XX#.#....#",
+        "#....#X..##",
+        "#.+..##X.E#",
+        "###########",
+      ],
+    },
+    {
+      number: 11,
+      name: "Cryo Conduit",
+      subtitle: "Loop through the wormhole four times to sweep every core.",
+      par: 13,
+      grid: [
+        "############",
+        "#@.#...#..X#",
+        "#O....*....#",
+        "#.#.#X#.+..#",
+        "#..O#.+X..##",
+        "#.#*#+.X...#",
+        "#*##.X.##.E#",
+        "############",
+      ],
+    },
+    {
+      number: 12,
+      name: "Reactor Bypass",
+      subtitle: "Navigate twin plasma corridors with surgical magnetic clamp stops.",
+      par: 14,
+      grid: [
+        "############",
+        "#@##X....#.#",
+        "#.*OX.O.*..#",
+        "#*...#++.###",
+        "##....#..X.#",
+        "##X#...X#.##",
+        "#X.#.+....E#",
+        "############",
+      ],
+    },
+    {
+      number: 13,
+      name: "Event Horizon",
+      subtitle: "Four energy cores guarded by dense plasma emitters.",
+      par: 15,
+      grid: [
+        "############",
+        "#@...*..O.##",
+        "#.#+#.X.*###",
+        "#..+.##...*#",
+        "#.#...+##..#",
+        "#....+..X.X#",
+        "#.#.#.....O#",
+        "#...X*X#X#E#",
+        "############",
+      ],
+    },
+    {
+      number: 14,
+      name: "Quantum Drift",
+      subtitle: "High-velocity rebounds through an intricate four-core relay.",
+      par: 17,
+      grid: [
+        "############",
+        "#@..##.....#",
+        "#+O..#...*##",
+        "#.###X....X#",
+        "##.X..*.++##",
+        "#.#..X#X.O##",
+        "#..+.*..#.##",
+        "#.X..#...*E#",
+        "############",
+      ],
+    },
+    {
+      number: 15,
+      name: "Omega Station",
+      subtitle: "The final zero-gravity gauntlet — master every system to dock.",
+      par: 19,
+      grid: [
+        "#############",
+        "#@..##.+..###",
+        "##*.#.##....#",
+        "#......O.**.#",
+        "##..XX##X..##",
+        "#..OX.....#+#",
+        "#..X...#+...#",
+        "#.+#X..#.*XE#",
+        "#############",
+      ],
+    },
   ];
 
   const DIRS = {
@@ -168,7 +329,10 @@
 
   function playSound(kind) {
     if (kind === "glide") playTone(210, 0.08, "triangle", 0.05);
-    else if (kind === "core") {
+    else if (kind === "warp") {
+      playTone(330, 0.08, "sine", 0.06);
+      setTimeout(() => playTone(660, 0.11, "triangle", 0.05), 55);
+    } else if (kind === "core") {
       playTone(587, 0.09, "sine", 0.07);
       setTimeout(() => playTone(880, 0.14, "sine", 0.06), 65);
     } else if (kind === "clamp") playTone(320, 0.07, "square", 0.04);
@@ -198,6 +362,7 @@
     const hazards = new Set();
     const clamps = new Set();
     const cores = new Set();
+    const wormholeCoords = [];
     let start = [1, 1];
     let exit = [1, 1];
 
@@ -210,8 +375,16 @@
         else if (ch === "*") cores.add(k);
         else if (ch === "X") hazards.add(k);
         else if (ch === "+") clamps.add(k);
+        else if (ch === "O") wormholeCoords.push([r, c]);
         else if (ch === "E") exit = [r, c];
       }
+    }
+
+    const wormholes = new Map();
+    if (wormholeCoords.length === 2) {
+      const [w1, w2] = wormholeCoords;
+      wormholes.set(keyOf(w1[0], w1[1]), w2);
+      wormholes.set(keyOf(w2[0], w2[1]), w1);
     }
 
     return {
@@ -222,6 +395,7 @@
       hazards,
       clamps,
       cores,
+      wormholes,
       start,
       exit,
       pos: [...start],
@@ -240,6 +414,7 @@
     const curCol = new Set(collected);
     const newlyCollected = [];
     let status = "playing";
+    let warped = false;
     const exitKey = keyOf(state.exit[0], state.exit[1]);
 
     while (true) {
@@ -268,9 +443,16 @@
       if (state.clamps.has(nk)) {
         break;
       }
+      if (state.wormholes.has(nk) && !warped) {
+        warped = true;
+        const dest = state.wormholes.get(nk);
+        r = dest[0];
+        c = dest[1];
+        path.push([r, c]);
+      }
     }
 
-    return { pos: [r, c], collected: curCol, newlyCollected, status, path };
+    return { pos: [r, c], collected: curCol, newlyCollected, status, warped, path };
   }
 
   function solveBFS() {
@@ -312,6 +494,7 @@
     let totalStars = 0;
     els.sectorStrip.innerHTML = "";
 
+    let activeBtn = null;
     LEVELS.forEach((lvl, idx) => {
       const earned = best[lvl.number] || 0;
       totalStars += earned;
@@ -322,23 +505,29 @@
       btn.setAttribute("aria-selected", String(idx === currentIdx));
       btn.id = `sectorTab${lvl.number}`;
 
+      const numLabel = String(lvl.number).padStart(2, "0");
       const starsText = earned > 0 ? "★".repeat(earned) + "☆".repeat(3 - earned) : `Par ${lvl.par}`;
       btn.innerHTML = `
         <div class="sector-tab-top">
-          <span>SECTOR 0${lvl.number}</span>
+          <span>SECTOR ${numLabel}</span>
           <span class="${earned > 0 ? "sector-stars" : ""}">${starsText}</span>
         </div>
         <div class="sector-tab-name">${lvl.name}</div>
       `;
       btn.addEventListener("click", () => initLevel(idx));
       els.sectorStrip.appendChild(btn);
+      if (idx === currentIdx) activeBtn = btn;
     });
+
+    if (activeBtn && typeof activeBtn.scrollIntoView === "function") {
+      activeBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    }
 
     els.campaignScore.textContent = `★ ${totalStars} / ${LEVELS.length * 3}`;
   }
 
   function renderBoard() {
-    els.sectorHeading.textContent = `Sector ${state.lvl.number}: ${state.lvl.name}`;
+    els.sectorHeading.textContent = `Sector ${state.lvl.number}/${LEVELS.length}: ${state.lvl.name}`;
     els.sectorSubtitle.textContent = state.lvl.subtitle;
 
     const unlocked = state.collected.size === state.cores.size;
@@ -381,6 +570,9 @@
         } else if (state.clamps.has(k)) {
           cell.classList.add("clamp");
           cell.textContent = "+";
+        } else if (state.wormholes.has(k)) {
+          cell.classList.add("wormhole");
+          cell.textContent = "◎";
         } else if (state.trail.has(k)) {
           cell.classList.add("trail");
           cell.textContent = "·";
@@ -411,7 +603,7 @@
     if (animating || state.status !== "playing") return;
     const res = simulateGlide(state.pos, state.collected, dirKey);
 
-    if (res.pos[0] === state.pos[0] && res.pos[1] === state.pos[1] && res.status === "playing") {
+    if (res.pos[0] === state.pos[0] && res.pos[1] === state.pos[1] && res.status === "playing" && !res.warped) {
       playSound("blocked");
       setStatus(`Blocked by hull to the ${DIRS[dirKey].label.toLowerCase()}.`);
       if (onComplete) onComplete();
@@ -435,10 +627,15 @@
 
     function advance() {
       const prev = res.path[stepIdx - 1];
-      state.trail.add(keyOf(prev[0], prev[1]));
       const cur = res.path[stepIdx];
+      state.trail.add(keyOf(prev[0], prev[1]));
       state.pos = [...cur];
       const curKey = keyOf(cur[0], cur[1]);
+
+      const jumped = Math.abs(cur[0] - prev[0]) + Math.abs(cur[1] - prev[1]) > 1;
+      if (jumped) {
+        playSound("warp");
+      }
 
       if (state.cores.has(curKey) && !state.collected.has(curKey)) {
         state.collected.add(curKey);
@@ -448,7 +645,7 @@
       if (stepIdx < res.path.length - 1) {
         renderBoard();
         stepIdx += 1;
-        setTimeout(advance, stepDelay);
+        setTimeout(advance, jumped ? stepDelay + 60 : stepDelay);
         return;
       }
 
@@ -462,14 +659,16 @@
         const stars = computeStars(state.moves, state.lvl.par);
         saveBestStars(state.lvl.number, stars);
         playSound("win");
-        const suffix = currentIdx === LEVELS.length - 1 ? " Campaign complete!" : "";
+        const suffix = currentIdx === LEVELS.length - 1 ? " All 15 sectors complete!" : "";
         setStatus(`Airlock docked in ${state.moves} moves! ${"★".repeat(stars)}${"☆".repeat(3 - stars)}${suffix}`, "won");
         renderSectorTabs();
       } else if (res.newlyCollected.length > 0 && state.collected.size === state.cores.size) {
-        setStatus("All energy cores online — Airlock E unlocked!");
+        setStatus(res.warped ? "Warped and collected final core — Airlock E unlocked!" : "All energy cores online — Airlock E unlocked!");
       } else if (state.clamps.has(curKey)) {
         playSound("clamp");
-        setStatus("Magnetic clamp engaged.");
+        setStatus(res.warped ? "Warped and engaged magnetic clamp." : "Magnetic clamp engaged.");
+      } else if (res.warped) {
+        setStatus(`Warped through wormhole drifting ${DIRS[dirKey].label.toLowerCase()}!`);
       } else {
         setStatus(`Drifted ${res.path.length - 1} cells ${DIRS[dirKey].label.toLowerCase()}.`);
       }

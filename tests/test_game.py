@@ -1,9 +1,12 @@
-"""Unit tests for the Antigravity Drift game engine and solver."""
+"""Unit tests for the Antigravity Drift game engine, wormholes, and solver."""
 
 from __future__ import annotations
 
 import io
+import json
+import re
 import unittest
+from pathlib import Path
 
 from antigravity_drift.cli import play_interactive, render_board, run_demo
 from antigravity_drift.game import Direction, GameState, get_level, solve_level
@@ -11,8 +14,10 @@ from antigravity_drift.levels import LEVELS, LevelDefinition
 
 
 class TestGameEngine(unittest.TestCase):
-    def test_all_campaign_levels_are_solvable_at_par(self) -> None:
-        for lvl in LEVELS:
+    def test_campaign_has_15_sectors_all_solvable_at_par(self) -> None:
+        self.assertEqual(len(LEVELS), 15)
+        for idx, lvl in enumerate(LEVELS, start=1):
+            self.assertEqual(lvl.number, idx)
             solution = solve_level(lvl)
             self.assertIsNotNone(solution, f"Sector {lvl.number} should be solvable")
             assert solution is not None
@@ -23,11 +28,39 @@ class TestGameEngine(unittest.TestCase):
             )
 
             state = GameState(lvl)
+            warps = 0
             for direction in solution:
                 outcome = state.move(direction)
                 self.assertTrue(outcome.moved)
+                if outcome.warped:
+                    warps += 1
             self.assertEqual(state.status, "won")
             self.assertEqual(state.stars(), 3)
+            if lvl.number >= 6:
+                self.assertGreaterEqual(
+                    warps,
+                    1,
+                    f"Sector {lvl.number} optimal route should use a wormhole warp",
+                )
+
+    def test_web_levels_match_python_levels(self) -> None:
+        js_path = Path(__file__).resolve().parents[1] / "docs" / "game.js"
+        source = js_path.read_text(encoding="utf-8")
+        match = re.search(r"const LEVELS = (\[.*?\n  \]);", source, re.DOTALL)
+        self.assertIsNotNone(match, "Could not locate LEVELS array in docs/game.js")
+        assert match is not None
+        # Convert JS object literal keys/trailing commas to valid JSON for strict parity check.
+        js_array = match.group(1)
+        json_like = re.sub(r"(\s)(number|name|subtitle|par|grid):", r'\1"\2":', js_array)
+        json_like = re.sub(r",(\s*[}\]])", r"\1", json_like)
+        web_levels = json.loads(json_like)
+
+        self.assertEqual(len(web_levels), len(LEVELS))
+        for py_lvl, web_lvl in zip(LEVELS, web_levels):
+            self.assertEqual(web_lvl["number"], py_lvl.number)
+            self.assertEqual(web_lvl["name"], py_lvl.name)
+            self.assertEqual(web_lvl["par"], py_lvl.par)
+            self.assertEqual(tuple(web_lvl["grid"]), py_lvl.grid)
 
     def test_blocked_move_does_not_increment_counter(self) -> None:
         state = GameState(get_level(1))
@@ -59,6 +92,59 @@ class TestGameEngine(unittest.TestCase):
         self.assertTrue(outcome2.moved)
         self.assertEqual(state.status, "won")
         self.assertEqual(state.position, (1, 5))
+
+    def test_wormhole_preserves_momentum_and_avoids_loops(self) -> None:
+        custom = LevelDefinition(
+            number=96,
+            name="Wormhole Warp",
+            subtitle="Verify momentum warp across bulkhead",
+            par=1,
+            grid=(
+                "#########",
+                "#@.O#...#",
+                "#...#O*E#",
+                "#########",
+            ),
+        )
+        state = GameState(custom)
+        outcome = state.move(Direction.RIGHT)
+        self.assertTrue(outcome.moved)
+        self.assertTrue(outcome.warped)
+        self.assertEqual(outcome.status, "won")
+        self.assertEqual(state.position, (2, 7))
+
+        # Two wormholes facing each other on the same row must terminate cleanly (single warp per thrust).
+        loop_guard = LevelDefinition(
+            number=95,
+            name="Loop Guard",
+            subtitle="Ensure single warp per thrust",
+            par=1,
+            grid=(
+                "########",
+                "#@O..OE#",
+                "########",
+            ),
+        )
+        loop_state = GameState(loop_guard)
+        res = loop_state.move(Direction.RIGHT)
+        self.assertTrue(res.moved)
+        self.assertTrue(res.warped)
+        self.assertEqual(res.status, "won")
+
+    def test_invalid_wormhole_count_raises(self) -> None:
+        broken = LevelDefinition(
+            number=94,
+            name="Broken Wormhole",
+            subtitle="Only one O tile",
+            par=1,
+            grid=(
+                "#####",
+                "#@OE#",
+                "#####",
+            ),
+        )
+        with self.assertRaises(ValueError):
+            GameState(broken)
 
     def test_exit_stays_locked_until_all_cores_collected(self) -> None:
         custom = LevelDefinition(
@@ -137,15 +223,15 @@ class TestGameEngine(unittest.TestCase):
         self.assertIsNone(Direction.parse("r"))
 
     def test_render_board_and_demo_output(self) -> None:
-        state = GameState(get_level(1))
+        state = GameState(get_level(6))
         rendered = render_board(state, use_color=False)
-        self.assertIn("Docking Bay Alpha", rendered)
-        self.assertIn("Moves: 0 (Par 4)", rendered)
+        self.assertIn("Wormhole Gate", rendered)
+        self.assertIn("O Wormhole", rendered)
 
         buf = io.StringIO()
-        code = run_demo(level_number=1, use_color=False, out=buf)
+        code = run_demo(level_number=6, use_color=False, out=buf)
         self.assertEqual(code, 0)
-        self.assertIn("Airlock docked in 4 moves!", buf.getvalue())
+        self.assertIn("Airlock docked in 7 moves!", buf.getvalue())
 
     def test_interactive_loop_hint_and_win(self) -> None:
         commands = iter(["h", "s", "w", "d", "s", "q"])

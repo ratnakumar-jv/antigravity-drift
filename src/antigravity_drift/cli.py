@@ -65,6 +65,8 @@ def render_board(state: GameState, *, use_color: bool = True) -> str:
                 row_cells.append(_paint("E", exit_color, use_color))
             elif pos in state.clamps:
                 row_cells.append(_paint("+", BOLD + BLUE, use_color))
+            elif pos in state.wormholes:
+                row_cells.append(_paint("O", BOLD + MAGENTA, use_color))
             elif pos in trail:
                 row_cells.append(_paint("·", CYAN, use_color))
             else:
@@ -73,7 +75,7 @@ def render_board(state: GameState, *, use_color: bool = True) -> str:
 
     lines.append("")
     lines.append(
-        "Legend: @ Bot  * Core  + Clamp  X Plasma  E Airlock  # Hull"
+        "Legend: @ Bot  * Core  + Clamp  O Wormhole  X Plasma  E Airlock  # Hull"
     )
     return "\n".join(lines)
 

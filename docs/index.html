@@ -6,7 +6,7 @@
   <title>Antigravity Drift — Zero-Gravity Puzzle Game</title>
   <meta
     name="description"
-    content="Play Antigravity Drift in your browser: a zero-gravity grid puzzle game with 5 handcrafted orbital sectors, magnetic clamps, plasma hazards, and a built-in BFS nav solver."
+    content="Play Antigravity Drift in your browser: a zero-gravity grid puzzle game with 15 handcrafted orbital sectors, magnetic clamps, wormholes, plasma hazards, and a built-in BFS nav solver."
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -21,10 +21,10 @@
     <header class="topbar">
       <div class="brand">
         <h1>Antigravity Drift</h1>
-        <p>Zero-gravity orbital puzzle &mdash; glide until you strike hull or engage a magnetic clamp.</p>
+        <p>Zero-gravity orbital puzzle &mdash; 15 sectors featuring hull rebounds, magnetic clamps, and quantum wormholes.</p>
       </div>
       <div class="topbar-meta">
-        <span id="campaignScore" class="campaign-score" aria-label="Campaign stars earned">★ 0 / 15</span>
+        <span id="campaignScore" class="campaign-score" aria-label="Campaign stars earned">★ 0 / 45</span>
         <button id="btnSound" type="button" class="icon-btn" aria-pressed="true">Sound: ON</button>
       </div>
     </header>
@@ -92,6 +92,10 @@
             <li class="legend-item">
               <span class="legend-swatch" style="background: var(--clamp-blue-dim); color: var(--clamp-blue);">+</span>
               Mag Clamp
+            </li>
+            <li class="legend-item">
+              <span class="legend-swatch" style="background: var(--wormhole-teal-dim); color: var(--wormhole-teal);">◎</span>
+              Wormhole
             </li>
             <li class="legend-item">
               <span class="legend-swatch" style="background: var(--plasma-red-dim); color: var(--plasma-red);">✕</span>

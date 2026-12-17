@@ -18,6 +18,8 @@
   --core-amber-dim: hsla(38, 94%, 58%, 0.16);
   --clamp-blue: hsl(210, 88%, 64%);
   --clamp-blue-dim: hsla(210, 88%, 64%, 0.16);
+  --wormhole-teal: hsl(168, 86%, 52%);
+  --wormhole-teal-dim: hsla(168, 86%, 52%, 0.18);
   --plasma-red: hsl(354, 84%, 60%);
   --plasma-red-dim: hsla(354, 84%, 60%, 0.16);
   --exit-emerald: hsl(152, 68%, 48%);
@@ -263,14 +265,14 @@ body {
 }
 
 .cell {
-  width: clamp(32px, 5.2vw, 44px);
-  height: clamp(32px, 5.2vw, 44px);
+  width: clamp(28px, 4.6vw, 42px);
+  height: clamp(28px, 4.6vw, 42px);
   border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: var(--font-mono);
-  font-size: clamp(0.9rem, 1.8vw, 1.1rem);
+  font-size: clamp(0.85rem, 1.7vw, 1.05rem);
   font-weight: 700;
   background: var(--bg-tile);
   position: relative;
@@ -291,6 +293,18 @@ body {
   background: var(--clamp-blue-dim);
   color: var(--clamp-blue);
   box-shadow: inset 0 0 0 1px hsla(210, 88%, 64%, 0.35);
+}
+
+.cell.wormhole {
+  background: var(--wormhole-teal-dim);
+  color: var(--wormhole-teal);
+  box-shadow: inset 0 0 0 1.5px hsla(168, 86%, 52%, 0.48);
+  animation: wormhole-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes wormhole-pulse {
+  0%, 100% { box-shadow: inset 0 0 0 1.5px hsla(168, 86%, 52%, 0.45); }
+  50% { box-shadow: inset 0 0 0 2px hsla(168, 86%, 52%, 0.8); }
 }
 
 .cell.hazard {
