@@ -1,0 +1,1670 @@
+[
+  {
+    "number": 1,
+    "name": "Docking Bay Alpha",
+    "subtitle": "Learn zero-G inertia: you glide until you hit a hull wall.",
+    "par": 4,
+    "grid": [
+      "#########",
+      "#@....*.#",
+      "#..#....#",
+      "#.....#.#",
+      "#.#.....#",
+      "#*.....E#",
+      "#########"
+    ]
+  },
+  {
+    "number": 2,
+    "name": "Magnetic Clamps",
+    "subtitle": "Magnetic '+' clamps halt your drift mid-corridor.",
+    "par": 6,
+    "grid": [
+      "##########",
+      "#@..+....#",
+      "#..#....*#",
+      "#...X.#..#",
+      "#*..+....#",
+      "#..#...E.#",
+      "##########"
+    ]
+  },
+  {
+    "number": 3,
+    "name": "Plasma Corridor",
+    "subtitle": "Weave around 'X' plasma vents using hull rebounds and clamps.",
+    "par": 8,
+    "grid": [
+      "###########",
+      "#@X..X#XX*#",
+      "#...#...#.#",
+      "##......+.#",
+      "#.###.....#",
+      "##...+..*E#",
+      "###########"
+    ]
+  },
+  {
+    "number": 4,
+    "name": "Orbital Relay",
+    "subtitle": "Collect all three energy cores across a tight bulkhead maze.",
+    "par": 10,
+    "grid": [
+      "###########",
+      "#@.#X.##..#",
+      "#X.....#X.#",
+      "#..#..#...#",
+      "#...X##X..#",
+      "#**.+*.#..#",
+      "#+...#.+.E#",
+      "###########"
+    ]
+  },
+  {
+    "number": 5,
+    "name": "Singularity Core",
+    "subtitle": "Master momentum, magnetic clamps, and plasma fields to escape.",
+    "par": 14,
+    "grid": [
+      "############",
+      "#@........+#",
+      "#*##X.*.X#+#",
+      "#..X.#.....#",
+      "#.#.##..#..#",
+      "#.X#X.X.*+.#",
+      "##..#..#..E#",
+      "############"
+    ]
+  },
+  {
+    "number": 6,
+    "name": "Wormhole Gate",
+    "subtitle": "Enter an 'O' wormhole to warp across the station while keeping momentum.",
+    "par": 7,
+    "grid": [
+      "##########",
+      "#@...O...#",
+      "#.X.X+..O#",
+      "#.#*..#.*#",
+      "##...###.#",
+      "#..+..#.E#",
+      "##########"
+    ]
+  },
+  {
+    "number": 7,
+    "name": "Phase Shift",
+    "subtitle": "Use a wormhole jump to breach a sealed bulkhead lane.",
+    "par": 10,
+    "grid": [
+      "###########",
+      "#@O...#.#+#",
+      "#....#.X#.#",
+      "##..+..XX*#",
+      "#.#*.#....#",
+      "#..##O...E#",
+      "###########"
+    ]
+  },
+  {
+    "number": 8,
+    "name": "Gravity Well",
+    "subtitle": "Chain magnetic clamps and multi-warp rebounds around plasma vents.",
+    "par": 11,
+    "grid": [
+      "###########",
+      "#@..*X....#",
+      "#.#X.##..X#",
+      "#...+O.#..#",
+      "#.*#O.+..+#",
+      "##..X*#...#",
+      "#.##.#...E#",
+      "###########"
+    ]
+  },
+  {
+    "number": 9,
+    "name": "Solar Flare",
+    "subtitle": "Thread narrow plasma shields using a precision wormhole drop.",
+    "par": 12,
+    "grid": [
+      "###########",
+      "#@.O......#",
+      "##+.#X..+##",
+      "#.#XO.#X*.#",
+      "###.X..#.+#",
+      "#..#X#..#.#",
+      "#.**.....E#",
+      "###########"
+    ]
+  },
+  {
+    "number": 10,
+    "name": "Twin Bulkhead",
+    "subtitle": "Two sealed chambers linked only by a quantum wormhole conduit.",
+    "par": 13,
+    "grid": [
+      "###########",
+      "#@.O###.+*#",
+      "#.*..#...O#",
+      "#..*.#.#+.#",
+      "#XX#.#....#",
+      "#....#X..##",
+      "#.+..##X.E#",
+      "###########"
+    ]
+  },
+  {
+    "number": 11,
+    "name": "Cryo Conduit",
+    "subtitle": "Loop through the wormhole four times to sweep every core.",
+    "par": 13,
+    "grid": [
+      "############",
+      "#@.#...#..X#",
+      "#O....*....#",
+      "#.#.#X#.+..#",
+      "#..O#.+X..##",
+      "#.#*#+.X...#",
+      "#*##.X.##.E#",
+      "############"
+    ]
+  },
+  {
+    "number": 12,
+    "name": "Reactor Bypass",
+    "subtitle": "Navigate twin plasma corridors with surgical magnetic clamp stops.",
+    "par": 14,
+    "grid": [
+      "############",
+      "#@##X....#.#",
+      "#.*OX.O.*..#",
+      "#*...#++.###",
+      "##....#..X.#",
+      "##X#...X#.##",
+      "#X.#.+....E#",
+      "############"
+    ]
+  },
+  {
+    "number": 13,
+    "name": "Event Horizon",
+    "subtitle": "Four energy cores guarded by dense plasma emitters.",
+    "par": 15,
+    "grid": [
+      "############",
+      "#@...*..O.##",
+      "#.#+#.X.*###",
+      "#..+.##...*#",
+      "#.#...+##..#",
+      "#....+..X.X#",
+      "#.#.#.....O#",
+      "#...X*X#X#E#",
+      "############"
+    ]
+  },
+  {
+    "number": 14,
+    "name": "Quantum Drift",
+    "subtitle": "High-velocity rebounds through an intricate four-core relay.",
+    "par": 17,
+    "grid": [
+      "############",
+      "#@..##.....#",
+      "#+O..#...*##",
+      "#.###X....X#",
+      "##.X..*.++##",
+      "#.#..X#X.O##",
+      "#..+.*..#.##",
+      "#.X..#...*E#",
+      "############"
+    ]
+  },
+  {
+    "number": 15,
+    "name": "Omega Station",
+    "subtitle": "The final zero-gravity gauntlet \u2014 master every system to dock.",
+    "par": 19,
+    "grid": [
+      "#############",
+      "#@..##.+..###",
+      "##*.#.##....#",
+      "#......O.**.#",
+      "##..XX##X..##",
+      "#..OX.....#+#",
+      "#..X...#+...#",
+      "#.+#X..#.*XE#",
+      "#############"
+    ]
+  },
+  {
+    "number": 16,
+    "name": "Thrust Vector",
+    "subtitle": "Line up a double clamp bounce into the starboard wormhole.",
+    "par": 10,
+    "grid": [
+      "###########",
+      "#.+..#X+O@#",
+      "#...#X...##",
+      "#O.*##.*.X#",
+      "#.#..X....#",
+      "#..+...#..#",
+      "#E...*##.##",
+      "###########"
+    ]
+  },
+  {
+    "number": 17,
+    "name": "Airlock Bravo",
+    "subtitle": "Thread the aft corridor while dodging twin plasma vents.",
+    "par": 11,
+    "grid": [
+      "###########",
+      "#@#.......#",
+      "#+##...XX.#",
+      "#..X...O.O#",
+      "#+..*#..#.#",
+      "###...*+.##",
+      "#X..*##..E#",
+      "###########"
+    ]
+  },
+  {
+    "number": 18,
+    "name": "Drydock Spine",
+    "subtitle": "Use the bulkhead spine to redirect momentum across the bay.",
+    "par": 10,
+    "grid": [
+      "###########",
+      "###.#.O+.E#",
+      "#+X.#*#X..#",
+      "#+*.O.#...#",
+      "##.X..#.X.#",
+      "#.....#.#.#",
+      "#@...*....#",
+      "###########"
+    ]
+  },
+  {
+    "number": 19,
+    "name": "Beacon Array",
+    "subtitle": "Sweep three energy cores around the orbital relay beacon.",
+    "par": 13,
+    "grid": [
+      "###########",
+      "#@.....#.##",
+      "#.##..*...#",
+      "#.XX.....*#",
+      "##+...#.O.#",
+      "#.O*#...#X#",
+      "#+#X..#+.E#",
+      "###########"
+    ]
+  },
+  {
+    "number": 20,
+    "name": "Dockyard Gate",
+    "subtitle": "Clear the final orbital dockyard bulkhead to enter the Belt.",
+    "par": 12,
+    "grid": [
+      "###########",
+      "#.##.#.#O@#",
+      "#+..*.....#",
+      "#O..#...*X#",
+      "#...#X#...#",
+      "##+.X...*.#",
+      "#E.#.+.X#.#",
+      "###########"
+    ]
+  },
+  {
+    "number": 21,
+    "name": "Ceres Outpost",
+    "subtitle": "Drift through jagged hull debris in the outer belt.",
+    "par": 11,
+    "grid": [
+      "############",
+      "#@.......+.#",
+      "#.####..+..#",
+      "#.O.X..*#X.#",
+      "##.##...*#.#",
+      "#X.O.+X#X#.#",
+      "##*.......E#",
+      "############"
+    ]
+  },
+  {
+    "number": 22,
+    "name": "Vesta Drift",
+    "subtitle": "Chain magnetic clamps between dense asteroid walls.",
+    "par": 13,
+    "grid": [
+      "############",
+      "#..#.#.X..E#",
+      "#...O*#.+..#",
+      "#.X*#+.#X+##",
+      "###....#..X#",
+      "#X....#....#",
+      "#@*#O.....##",
+      "############"
+    ]
+  },
+  {
+    "number": 23,
+    "name": "Pallas Rift",
+    "subtitle": "Cross a fractured mining shaft using the linked wormhole.",
+    "par": 15,
+    "grid": [
+      "############",
+      "#@....#.#O##",
+      "#...*..*#+.#",
+      "#.+.....+..#",
+      "#..#X#OX.###",
+      "#.#....#..##",
+      "#.X#..XX*.E#",
+      "############"
+    ]
+  },
+  {
+    "number": 24,
+    "name": "Juno Hollow",
+    "subtitle": "Rebound through hollow rock tunnels to collect every core.",
+    "par": 13,
+    "grid": [
+      "############",
+      "#....#X##*@#",
+      "#..XO.#...##",
+      "#..#.X.##.O#",
+      "#...+.X#X..#",
+      "#.+....*.#*#",
+      "#E.#..+.#..#",
+      "############"
+    ]
+  },
+  {
+    "number": 25,
+    "name": "Hygiea Vault",
+    "subtitle": "Two sealed asteroid chambers linked by a narrow warp gate.",
+    "par": 13,
+    "grid": [
+      "############",
+      "#@*..##X..##",
+      "#.....#.+*.#",
+      "#.+...#+..X#",
+      "#X....##*.X#",
+      "##....#....#",
+      "#.O.###.OXE#",
+      "############"
+    ]
+  },
+  {
+    "number": 26,
+    "name": "Iron Belt",
+    "subtitle": "Heavy metallic bulkheads create tight rebound pockets.",
+    "par": 12,
+    "grid": [
+      "############",
+      "#...##.#+#E#",
+      "#..+.*##...#",
+      "#.XX+...X#.#",
+      "##.#.#.....#",
+      "#.O...X.#O.#",
+      "#@.**...#X.#",
+      "############"
+    ]
+  },
+  {
+    "number": 27,
+    "name": "Silicate Run",
+    "subtitle": "Slip past plasma drill vents without losing velocity.",
+    "par": 11,
+    "grid": [
+      "############",
+      "#@..X.#+...#",
+      "#..*......O#",
+      "#.O.#X#+*.##",
+      "##X...##..X#",
+      "#.X##+#....#",
+      "#...#.#..*E#",
+      "############"
+    ]
+  },
+  {
+    "number": 28,
+    "name": "Crater Rim",
+    "subtitle": "Skirt the crater edge and clamp down before the hazard line.",
+    "par": 11,
+    "grid": [
+      "############",
+      "####....#*@#",
+      "#XX..+...#.#",
+      "##X.#.O....#",
+      "##.X...X.+.#",
+      "#O...#.+...#",
+      "#E#.*..*#.##",
+      "############"
+    ]
+  },
+  {
+    "number": 29,
+    "name": "Belt Relay",
+    "subtitle": "Three energy cores tucked inside staggered ore silos.",
+    "par": 13,
+    "grid": [
+      "############",
+      "#@#.#..#...#",
+      "#.##.XO#...#",
+      "#*..#....#.#",
+      "##....#..X##",
+      "#.O...X++..#",
+      "#*.+#X..*XE#",
+      "############"
+    ]
+  },
+  {
+    "number": 30,
+    "name": "Ore Hopper",
+    "subtitle": "Drop through the hopper wormhole to access the lower shaft.",
+    "par": 15,
+    "grid": [
+      "############",
+      "##O..X..#.E#",
+      "#.+.##..*O.#",
+      "#*.#X#....##",
+      "#......#...#",
+      "#+##*..#.+X#",
+      "#@...X#.X..#",
+      "############"
+    ]
+  },
+  {
+    "number": 31,
+    "name": "Tether Line",
+    "subtitle": "Use mid-corridor clamps to pivot around twin vents.",
+    "par": 15,
+    "grid": [
+      "############",
+      "#@#.XXXX#.O#",
+      "#O..#.....##",
+      "#*....#+#..#",
+      "#.###X..+..#",
+      "#.*.#..+.#.#",
+      "#...##...*E#",
+      "############"
+    ]
+  },
+  {
+    "number": 32,
+    "name": "Graviton Pocket",
+    "subtitle": "Navigate interlocking hull ribs across the mining rig.",
+    "par": 13,
+    "grid": [
+      "############",
+      "#...*..#+.@#",
+      "#*...X.X.###",
+      "##OX#......#",
+      "#.#....#..+#",
+      "##X..X#...##",
+      "#E*+...O####",
+      "############"
+    ]
+  },
+  {
+    "number": 33,
+    "name": "Dust Trench",
+    "subtitle": "High-speed glides through narrow asteroid corridors.",
+    "par": 16,
+    "grid": [
+      "############",
+      "#@..+#.X..##",
+      "###......X##",
+      "##.#..+.#X*#",
+      "#.....O..#.#",
+      "#.*O###.X..#",
+      "#*.#.X...+E#",
+      "############"
+    ]
+  },
+  {
+    "number": 34,
+    "name": "Beacon Spire",
+    "subtitle": "Bounce off the central spire to unlock the far airlock.",
+    "par": 15,
+    "grid": [
+      "############",
+      "#*..X.#.O.E#",
+      "#..#..X##..#",
+      "#+##..#...##",
+      "#.#OX#.##..#",
+      "#.X*..#...*#",
+      "#@..+...+.X#",
+      "############"
+    ]
+  },
+  {
+    "number": 35,
+    "name": "Kessler Split",
+    "subtitle": "A solid debris wall divides the bay \u2014 warp across it.",
+    "par": 13,
+    "grid": [
+      "############",
+      "#@O...##*..#",
+      "#...*X##..O#",
+      "#.....##.*.#",
+      "##..+##..+X#",
+      "#X#...#.#.X#",
+      "#X.+..#...E#",
+      "############"
+    ]
+  },
+  {
+    "number": 36,
+    "name": "Basalt Maze",
+    "subtitle": "Three cores hidden across zig-zagging stone bulkheads.",
+    "par": 14,
+    "grid": [
+      "############",
+      "#..#*..+..@#",
+      "#......#...#",
+      "#..##O..#*X#",
+      "#.....+.#*O#",
+      "#.#X#X+##..#",
+      "#E..##X.#.X#",
+      "############"
+    ]
+  },
+  {
+    "number": 37,
+    "name": "Lagrange Point",
+    "subtitle": "Balance momentum between clamps and quantum gates.",
+    "par": 14,
+    "grid": [
+      "############",
+      "#@+*..O...*#",
+      "#..X##...###",
+      "##X.X#.*.+##",
+      "#...#..#...#",
+      "##.X...#...#",
+      "##.X..#O.+E#",
+      "############"
+    ]
+  },
+  {
+    "number": 38,
+    "name": "Comet Tail",
+    "subtitle": "Weave past trailing plasma vents at maximum drift.",
+    "par": 12,
+    "grid": [
+      "############",
+      "#.#O..++#.E#",
+      "###.*......#",
+      "##.XX.#.*.##",
+      "###..+.##.X#",
+      "#....O.X.*.#",
+      "#@.#X.#....#",
+      "############"
+    ]
+  },
+  {
+    "number": 39,
+    "name": "Deep Quarry",
+    "subtitle": "Descend through nested bulkheads to recover every core.",
+    "par": 12,
+    "grid": [
+      "############",
+      "#@.X#.#.#.##",
+      "#..*..*.+###",
+      "##...X.....#",
+      "#.+O..XX.###",
+      "#..*#..O+..#",
+      "###....X.#E#",
+      "############"
+    ]
+  },
+  {
+    "number": 40,
+    "name": "Belt Citadel",
+    "subtitle": "Master the Asteroid Belt finale to reach the Plasma Foundry.",
+    "par": 14,
+    "grid": [
+      "############",
+      "##.O+.#.#.@#",
+      "#..X*X.*..O#",
+      "#X....*.##.#",
+      "##.##.....+#",
+      "#X.#.+...#.#",
+      "#E..#..#X.##",
+      "############"
+    ]
+  },
+  {
+    "number": 41,
+    "name": "Ignition Bay",
+    "subtitle": "Hot plasma vents line every primary drift corridor.",
+    "par": 17,
+    "grid": [
+      "############",
+      "#@+O.#.#...#",
+      "#.X..#..*.##",
+      "#.##X#X#.*X#",
+      "#..X..#...##",
+      "#.O#.......#",
+      "#X.+.+.*.#.#",
+      "##+.....#.E#",
+      "############"
+    ]
+  },
+  {
+    "number": 42,
+    "name": "Arc Conduit",
+    "subtitle": "Warp over live plasma arcs to grab isolated cores.",
+    "par": 17,
+    "grid": [
+      "############",
+      "##....#..OE#",
+      "#.XX..#X.+##",
+      "#..#....#.##",
+      "#.+*..###..#",
+      "#X*.*..#.#X#",
+      "#...O#..+X.#",
+      "#@.#..+....#",
+      "############"
+    ]
+  },
+  {
+    "number": 43,
+    "name": "Flux Chamber",
+    "subtitle": "Two reactor halves bridged only by a quantum wormhole.",
+    "par": 13,
+    "grid": [
+      "############",
+      "#@#...#*.++#",
+      "#.....#.XX*#",
+      "##.+..#.##.#",
+      "#..*..#X...#",
+      "#.....#O+..#",
+      "###..X#.X..#",
+      "#..O#X#...E#",
+      "############"
+    ]
+  },
+  {
+    "number": 44,
+    "name": "Corona Vent",
+    "subtitle": "Time your clamp stops right beside active plasma flares.",
+    "par": 16,
+    "grid": [
+      "############",
+      "#.+..+##.#@#",
+      "#.#....O+..#",
+      "##..X+..*.##",
+      "#.#*.#*...X#",
+      "#..##X..X#.#",
+      "##O.#......#",
+      "#E....XX.#.#",
+      "############"
+    ]
+  },
+  {
+    "number": 45,
+    "name": "Smelter Deck",
+    "subtitle": "Precision hull rebounds through the foundry floor.",
+    "par": 13,
+    "grid": [
+      "############",
+      "#@*..+...X.#",
+      "#O.....#.X.#",
+      "#..#.X...###",
+      "#..##.#..+X#",
+      "#.#.X.....##",
+      "#+#.X.##.*.#",
+      "#O....##*+E#",
+      "############"
+    ]
+  },
+  {
+    "number": 46,
+    "name": "Thermal Lock",
+    "subtitle": "Three cores cooled inside fortified thermal pockets.",
+    "par": 17,
+    "grid": [
+      "############",
+      "#.#..O#.#.E#",
+      "#X##.X.O..##",
+      "#X.X...+..*#",
+      "#..+*......#",
+      "##X#+....#.#",
+      "#.....+X#.##",
+      "#@.*##...#.#",
+      "############"
+    ]
+  },
+  {
+    "number": 47,
+    "name": "Ion Injector",
+    "subtitle": "Ride the wormhole beam straight across the injector core.",
+    "par": 13,
+    "grid": [
+      "############",
+      "#@*+#..*.#.#",
+      "#.#..#....##",
+      "##+.#.##...#",
+      "#X...+XX#X.#",
+      "#..#..O#...#",
+      "#..#.#.X...#",
+      "#.X.+..O*.E#",
+      "############"
+    ]
+  },
+  {
+    "number": 48,
+    "name": "Crucible Spine",
+    "subtitle": "Zig-zag along the central reactor spine past hazards.",
+    "par": 14,
+    "grid": [
+      "############",
+      "#....##O..@#",
+      "##+.###.X..#",
+      "##+.#X..XX##",
+      "#....#.#O.*#",
+      "#....*#..*.#",
+      "#......X..##",
+      "#E#..+...+X#",
+      "############"
+    ]
+  },
+  {
+    "number": 49,
+    "name": "Magma Line",
+    "subtitle": "One wrong thrust sends you straight into a plasma vent.",
+    "par": 15,
+    "grid": [
+      "############",
+      "#@+.O..X..##",
+      "#...X#.#...#",
+      "#......#...#",
+      "##+.#..+.*##",
+      "#.#...XX#..#",
+      "##X..##..*.#",
+      "#.X#*#+.O.E#",
+      "############"
+    ]
+  },
+  {
+    "number": 50,
+    "name": "Coil Split",
+    "subtitle": "Cross the induction wall through a paired warp gate.",
+    "par": 14,
+    "grid": [
+      "############",
+      "#.#.#.#..+E#",
+      "#..X..#...##",
+      "#+XX.X##...#",
+      "#..#+.#....#",
+      "#..*..#+...#",
+      "#*...##.X..#",
+      "#@.O.X##.*O#",
+      "############"
+    ]
+  },
+  {
+    "number": 51,
+    "name": "Furnace Drift",
+    "subtitle": "Tight clamp pivots keep you clear of the smelter grid.",
+    "par": 14,
+    "grid": [
+      "############",
+      "#@.*##.....#",
+      "#.#...#....#",
+      "#X.....#..X#",
+      "#.#.+..#.O.#",
+      "##O.#*+.*X+#",
+      "#####.+..X.#",
+      "#XX..##...E#",
+      "############"
+    ]
+  },
+  {
+    "number": 52,
+    "name": "Helios Array",
+    "subtitle": "Sweep all cores across the solar collector manifolds.",
+    "par": 14,
+    "grid": [
+      "############",
+      "#.X###..O.@#",
+      "#.X..#.#X..#",
+      "##..X..*#X.#",
+      "#....##*...#",
+      "#..O+#*+...#",
+      "#.+.+.#.#.X#",
+      "#E....###..#",
+      "############"
+    ]
+  },
+  {
+    "number": 53,
+    "name": "Flare Shield",
+    "subtitle": "Use hull shields to deflect safely around plasma banks.",
+    "par": 17,
+    "grid": [
+      "############",
+      "#@#.+.O.X..#",
+      "#O...*...#.#",
+      "##......#.##",
+      "#XX#.+.#.#.#",
+      "#.X#..*.#.##",
+      "#...X.+...*#",
+      "##+#.X..##E#",
+      "############"
+    ]
+  },
+  {
+    "number": 54,
+    "name": "Fusion Well",
+    "subtitle": "Multi-warp routing across a volatile reactor pit.",
+    "par": 14,
+    "grid": [
+      "############",
+      "#.X+X###..E#",
+      "#..#..O..###",
+      "#O.*.......#",
+      "#..+.X....##",
+      "#.#.*...#.X#",
+      "#..##.#.*###",
+      "#@..X.+.+X##",
+      "############"
+    ]
+  },
+  {
+    "number": 55,
+    "name": "Anode Vault",
+    "subtitle": "Sealed foundry vault accessible only via wormhole warp.",
+    "par": 17,
+    "grid": [
+      "############",
+      "#@*.#.#....#",
+      "#+...###...#",
+      "#.....#+X..#",
+      "#...O.#.X#.#",
+      "#..X..#X.*.#",
+      "#..##+##..+#",
+      "##...X#X*OE#",
+      "############"
+    ]
+  },
+  {
+    "number": 56,
+    "name": "Cathode Run",
+    "subtitle": "High-risk corridor glides with razor-thin stop points.",
+    "par": 16,
+    "grid": [
+      "############",
+      "#..X#.....@#",
+      "#*#..+..X.+#",
+      "#........###",
+      "#.X#.##..#X#",
+      "#..##X#*O#.#",
+      "#.#+....X..#",
+      "#E*#..+.#O.#",
+      "############"
+    ]
+  },
+  {
+    "number": 57,
+    "name": "Dynamo Core",
+    "subtitle": "Four corners of plasma \u2014 plan every rebound ahead.",
+    "par": 14,
+    "grid": [
+      "############",
+      "#@.#.X#+X.##",
+      "#.+.O+..##.#",
+      "##..**..X.##",
+      "#.#.#.O#X..#",
+      "#.X.....##X#",
+      "#...#.#+...#",
+      "#....#..*.E#",
+      "############"
+    ]
+  },
+  {
+    "number": 58,
+    "name": "Heat Sink",
+    "subtitle": "Cool the sector by collecting three scattered cores.",
+    "par": 18,
+    "grid": [
+      "############",
+      "#+.*.#...*E#",
+      "#.#....#.#.#",
+      "##X....O.X.#",
+      "#X..###....#",
+      "##.+.+.#.#.#",
+      "#.O*....#.##",
+      "#@+X#...#XX#",
+      "############"
+    ]
+  },
+  {
+    "number": 59,
+    "name": "Plasma Spire",
+    "subtitle": "Spiral inward using clamps and hull stops to dock.",
+    "par": 18,
+    "grid": [
+      "############",
+      "#@X+#.#.X.##",
+      "#..+.*.....#",
+      "#O#..#X.##X#",
+      "#..*..+*X..#",
+      "##...O..##.#",
+      "#.+..#X....#",
+      "#.##.#...#E#",
+      "############"
+    ]
+  },
+  {
+    "number": 60,
+    "name": "Foundry Apex",
+    "subtitle": "Conquer the Plasma Foundry gauntlet to enter Quantum Relay.",
+    "par": 14,
+    "grid": [
+      "############",
+      "#.#.##X+XO@#",
+      "#+...#...+.#",
+      "##.#..*X.#.#",
+      "#....*..#..#",
+      "#...#.#..X.#",
+      "#..*.#OX.#.#",
+      "#E#..+.##.X#",
+      "############"
+    ]
+  },
+  {
+    "number": 61,
+    "name": "Entangled Bay",
+    "subtitle": "Every optimal route threads the paired wormhole conduit.",
+    "par": 15,
+    "grid": [
+      "############",
+      "#@#..#.#X..#",
+      "#.......#O*#",
+      "##.X.X#...X#",
+      "#.#.+#..#.##",
+      "###.#..#X.##",
+      "#**O.X.....#",
+      "#*+.+....+E#",
+      "############"
+    ]
+  },
+  {
+    "number": 62,
+    "name": "Boson Gate",
+    "subtitle": "Chain warp jumps with magnetic clamp precision.",
+    "par": 17,
+    "grid": [
+      "############",
+      "#X#.#..O..E#",
+      "##.#+*..X#.#",
+      "#*..#.X+#+.#",
+      "##..X......#",
+      "#.....#*X.##",
+      "#....O+##.X#",
+      "#@..#.*.##.#",
+      "############"
+    ]
+  },
+  {
+    "number": 63,
+    "name": "Qubit Matrix",
+    "subtitle": "Four-core relay grid demanding deep forward planning.",
+    "par": 18,
+    "grid": [
+      "############",
+      "#@.####..#.#",
+      "#+.*..X.X..#",
+      "#*+#..XX..X#",
+      "#..XO+#....#",
+      "##.O#+.#..##",
+      "###......#*#",
+      "#..#....*.E#",
+      "############"
+    ]
+  },
+  {
+    "number": 64,
+    "name": "Parity Shift",
+    "subtitle": "Cross the quantum partition via a high-speed warp.",
+    "par": 17,
+    "grid": [
+      "############",
+      "##..O*#...@#",
+      "#.+.X.#..X##",
+      "#*....#....#",
+      "#...###+.O.#",
+      "#*..#.#+.X.#",
+      "#.##..#..+*#",
+      "#EX.X##.X..#",
+      "############"
+    ]
+  },
+  {
+    "number": 65,
+    "name": "Spin Corridor",
+    "subtitle": "Reverse your trajectory using outer hull rebounds.",
+    "par": 16,
+    "grid": [
+      "############",
+      "#@.*.......#",
+      "#.#.X...#*O#",
+      "#+#.#X.X...#",
+      "#*.O...##X+#",
+      "#..#...X.#.#",
+      "#+...*#.#+.#",
+      "#X#.##..##E#",
+      "############"
+    ]
+  },
+  {
+    "number": 66,
+    "name": "Wave Guide",
+    "subtitle": "Ride long zero-G corridors straight into warp portals.",
+    "par": 15,
+    "grid": [
+      "############",
+      "#.#.O.....E#",
+      "#*.*.*#..#.#",
+      "#.#.#O...#X#",
+      "#.#..X.##.##",
+      "#XX+...##..#",
+      "#+.+X.X..#.#",
+      "#@.*+#...#.#",
+      "############"
+    ]
+  },
+  {
+    "number": 67,
+    "name": "Photon Lock",
+    "subtitle": "Three cores suspended behind interlocking plasma traps.",
+    "par": 15,
+    "grid": [
+      "############",
+      "#@..+#..+XX#",
+      "#..#..+##X.#",
+      "#...#..*#..#",
+      "#.#*.*#.O#.#",
+      "#.#.*....O.#",
+      "#..#.#..#.##",
+      "#.XX#..X.+E#",
+      "############"
+    ]
+  },
+  {
+    "number": 68,
+    "name": "Tunneling Bay",
+    "subtitle": "Skip an impossible bulkhead wall through the wormhole.",
+    "par": 18,
+    "grid": [
+      "############",
+      "#...#..X.+@#",
+      "###XX#*....#",
+      "#####..*.###",
+      "#*.X#....*.#",
+      "#+..+O....X#",
+      "#.....+#O.##",
+      "#EX#....#..#",
+      "############"
+    ]
+  },
+  {
+    "number": 69,
+    "name": "Phase Mirror",
+    "subtitle": "Symmetry hides deadly plasma traps \u2014 check every lane.",
+    "par": 16,
+    "grid": [
+      "############",
+      "#@.#.O.+...#",
+      "#..#*.#.#..#",
+      "##*X.#.....#",
+      "#..#X#.#...#",
+      "#X+#.....#*#",
+      "#.+.#..#.#.#",
+      "#.OX.X*#+XE#",
+      "############"
+    ]
+  },
+  {
+    "number": 70,
+    "name": "Quantum Split",
+    "subtitle": "Two isolated relay wings bound by a single warp link.",
+    "par": 19,
+    "grid": [
+      "############",
+      "##.+..#..#E#",
+      "#...+##*...#",
+      "#..XX.##O..#",
+      "#*+..##.#..#",
+      "#.O.X.#.XX.#",
+      "#.+..*#X#..#",
+      "#@....##.*.#",
+      "############"
+    ]
+  },
+  {
+    "number": 71,
+    "name": "Tachyon Drift",
+    "subtitle": "Long-range momentum swings across a dense relay deck.",
+    "par": 17,
+    "grid": [
+      "#############",
+      "#@....#..#*.#",
+      "#.....+#X.XO#",
+      "#..#.#*X..X.#",
+      "#.##...X.+.+#",
+      "#*#.O##.+X#.#",
+      "#...*.##.X..#",
+      "#...##....#E#",
+      "#############"
+    ]
+  },
+  {
+    "number": 72,
+    "name": "Hadron Loop",
+    "subtitle": "Cycle through the wormhole multiple times to grab all cores.",
+    "par": 19,
+    "grid": [
+      "#############",
+      "#.*..##.#XX@#",
+      "#..#..#**.O.#",
+      "###...+*.#X##",
+      "#+...+.#..#.#",
+      "#+.X#....#..#",
+      "#..XX..X....#",
+      "#EO#.....##.#",
+      "#############"
+    ]
+  },
+  {
+    "number": 73,
+    "name": "Lepton Vault",
+    "subtitle": "Precision clamp landings unlock the inner core vault.",
+    "par": 16,
+    "grid": [
+      "#############",
+      "#@+##*O..#..#",
+      "#..+XX#.*..##",
+      "#..#.#.X.+#X#",
+      "#...##......#",
+      "##*...#.#.X.#",
+      "###O.....+.##",
+      "#X..X....*.E#",
+      "#############"
+    ]
+  },
+  {
+    "number": 74,
+    "name": "Decay Trench",
+    "subtitle": "Navigate decaying corridors lined with plasma vents.",
+    "par": 16,
+    "grid": [
+      "#############",
+      "#...X##..*.E#",
+      "#..#X##...#.#",
+      "#.#X##..#...#",
+      "##.+.X..#..##",
+      "#.#......O+X#",
+      "#...*X#.O**.#",
+      "#@..+..+#..X#",
+      "#############"
+    ]
+  },
+  {
+    "number": 75,
+    "name": "Superposition",
+    "subtitle": "Find the unique optimal path through tangled bulkheads.",
+    "par": 18,
+    "grid": [
+      "#############",
+      "#@X..##.X#..#",
+      "#.X#.#..*.*##",
+      "#.X+X.....#.#",
+      "#.....+.....#",
+      "##.#*+*#.#..#",
+      "#X...+...#O.#",
+      "##.O...X###E#",
+      "#############"
+    ]
+  },
+  {
+    "number": 76,
+    "name": "Flux Bridge",
+    "subtitle": "Warp across the flux barrier to reach the final airlock.",
+    "par": 17,
+    "grid": [
+      "#############",
+      "##X.#.#..*.@#",
+      "#....X#*X...#",
+      "#..#.O#+.#.##",
+      "#..XX.#...O.#",
+      "#.....##X...#",
+      "#+X##.#..#..#",
+      "#E.*.+#...*+#",
+      "#############"
+    ]
+  },
+  {
+    "number": 77,
+    "name": "Harmonic Grid",
+    "subtitle": "Four energy cores dispersed across a fortified station.",
+    "par": 20,
+    "grid": [
+      "#############",
+      "#@...##.+..+#",
+      "#.XX.*.O....#",
+      "#.X.####.#..#",
+      "#.#X..#..#..#",
+      "#..X#O.....##",
+      "#+.....X*#.X#",
+      "##.#*...#*+E#",
+      "#############"
+    ]
+  },
+  {
+    "number": 78,
+    "name": "Chrono Shaft",
+    "subtitle": "Tight rebound sequences where every thrust counts.",
+    "par": 20,
+    "grid": [
+      "#############",
+      "##...#.#.#XE#",
+      "##.X........#",
+      "#...X#++.#.##",
+      "#.#......*###",
+      "##.*..#...*X#",
+      "#XX*O.X++...#",
+      "#@...#.#O#..#",
+      "#############"
+    ]
+  },
+  {
+    "number": 79,
+    "name": "Prism Relay",
+    "subtitle": "Split your route across clamps, walls, and warp gates.",
+    "par": 20,
+    "grid": [
+      "#############",
+      "#@XX###.X#.##",
+      "#...+O.#...*#",
+      "##.*....+X#O#",
+      "#...+#....#.#",
+      "#.....*.X#..#",
+      "#...XX*.#..+#",
+      "###.#...#..E#",
+      "#############"
+    ]
+  },
+  {
+    "number": 80,
+    "name": "Relay Zenith",
+    "subtitle": "Clear the Quantum Relay to approach Singularity Horizon.",
+    "par": 17,
+    "grid": [
+      "#############",
+      "##X#.O.#..O@#",
+      "###.....*+XX#",
+      "#...#....X#X#",
+      "#...+..#.X+.#",
+      "#.#*..*X#..+#",
+      "#.....###..##",
+      "#E.##..*....#",
+      "#############"
+    ]
+  },
+  {
+    "number": 81,
+    "name": "Horizon Gate",
+    "subtitle": "Welcome to the final zone \u2014 four cores and unforgiving vents.",
+    "par": 17,
+    "grid": [
+      "#############",
+      "#@#.*#X.*.###",
+      "#..O..*.#...#",
+      "#...+*.#.##.#",
+      "#.X#X..+#...#",
+      "#.....+..XO.#",
+      "###.X....X..#",
+      "##.##..##X+E#",
+      "#############"
+    ]
+  },
+  {
+    "number": 82,
+    "name": "Tidal Shear",
+    "subtitle": "Intense plasma density around tight magnetic clamp anchors.",
+    "par": 17,
+    "grid": [
+      "#############",
+      "#..###.XX+*E#",
+      "##+..#.#...O#",
+      "#....*....X.#",
+      "#.....+.#...#",
+      "####..#.##X##",
+      "##XXX#.*..O##",
+      "#@....+.*...#",
+      "#############"
+    ]
+  },
+  {
+    "number": 83,
+    "name": "Schwarzschild",
+    "subtitle": "Plot an escape trajectory through nested gravity walls.",
+    "par": 19,
+    "grid": [
+      "#############",
+      "#@###X*...X##",
+      "#*.#X...##.O#",
+      "#..#+..#.X..#",
+      "#.+.+.....#.#",
+      "#..#X.##..###",
+      "##*...+....X#",
+      "#..#.X*...OE#",
+      "#############"
+    ]
+  },
+  {
+    "number": 84,
+    "name": "Accretion Disk",
+    "subtitle": "Sweep the outer rim before warping into the core.",
+    "par": 20,
+    "grid": [
+      "#############",
+      "####..X.#X.@#",
+      "#.#......#*.#",
+      "##.##..##..##",
+      "#...X..*+X.*#",
+      "#.#+..#.+X.O#",
+      "#..*.##....+#",
+      "#E.OX#.X....#",
+      "#############"
+    ]
+  },
+  {
+    "number": 85,
+    "name": "Kerr Partition",
+    "subtitle": "Twin chambers separated by an impassable event wall.",
+    "par": 20,
+    "grid": [
+      "#############",
+      "#@...X#X+.#.#",
+      "#O...###....#",
+      "#..X###X#*..#",
+      "#...*.#.*+..#",
+      "##....#...+##",
+      "#...X.#+X*O.#",
+      "#....X#..##E#",
+      "#############"
+    ]
+  },
+  {
+    "number": 86,
+    "name": "Ergosphere",
+    "subtitle": "Chain rebounds and clamps across a sprawling 13-column deck.",
+    "par": 19,
+    "grid": [
+      "#############",
+      "##.X...#.*.E#",
+      "#.##.XX...#.#",
+      "##...#O*....#",
+      "#.*.#X...*+X#",
+      "#X#O##..+...#",
+      "#...+...##.+#",
+      "#@.#.##...#X#",
+      "#############"
+    ]
+  },
+  {
+    "number": 87,
+    "name": "Photon Sphere",
+    "subtitle": "Thread narrow gaps between plasma emitters at full speed.",
+    "par": 17,
+    "grid": [
+      "#############",
+      "#@...#...X.##",
+      "##+#.#*..XO.#",
+      "#*....*+#.+.#",
+      "##.........##",
+      "##.##.+.#.#.#",
+      "#..##.#O..#X#",
+      "#XXX.X..*..E#",
+      "#############"
+    ]
+  },
+  {
+    "number": 88,
+    "name": "Void Conduit",
+    "subtitle": "Multiple wormhole passes required to collect all four cores.",
+    "par": 17,
+    "grid": [
+      "#############",
+      "#.....#X#..@#",
+      "#*O..#X.#+..#",
+      "#X.X.X.####.#",
+      "##...X##.*..#",
+      "#..#.+.*..+.#",
+      "##.+*#.O...##",
+      "#E..#...X.#.#",
+      "#############"
+    ]
+  },
+  {
+    "number": 89,
+    "name": "Dark Matter",
+    "subtitle": "Dense hull clusters obscure the shortest docking route.",
+    "par": 18,
+    "grid": [
+      "#############",
+      "#@##...*...##",
+      "#+*...#XX.#.#",
+      "#.#.O###..+.#",
+      "##.+**..#...#",
+      "#.##XX.X+..##",
+      "#.##..XO....#",
+      "#..X...#...E#",
+      "#############"
+    ]
+  },
+  {
+    "number": 90,
+    "name": "Collapse Split",
+    "subtitle": "Cross the central bulkhead breach using quantum warps.",
+    "par": 19,
+    "grid": [
+      "#############",
+      "#....X#..#.E#",
+      "#*#+.##...*##",
+      "#...###*O+..#",
+      "#...XX#.#X..#",
+      "#..+X.#...+.#",
+      "#.##.X#.....#",
+      "#@..O*#X#...#",
+      "#############"
+    ]
+  },
+  {
+    "number": 91,
+    "name": "Null Geodesic",
+    "subtitle": "Zero-friction precision across an intricate 4-core maze.",
+    "par": 18,
+    "grid": [
+      "#############",
+      "#@#.X#.X..*##",
+      "#+O#.+...#..#",
+      "#....*.#...O#",
+      "#.##.X..#X..#",
+      "#....X.#...##",
+      "#X#...#.X...#",
+      "#..++*.##...#",
+      "###X.#..*..E#",
+      "#############"
+    ]
+  },
+  {
+    "number": 92,
+    "name": "Hawking Drift",
+    "subtitle": "Extract every core before hitting the perimeter hazards.",
+    "par": 19,
+    "grid": [
+      "#############",
+      "#.....+.#..@#",
+      "##...X.##*+.#",
+      "#.X#..O.#.X##",
+      "##.#...+X...#",
+      "#...+.#..#..#",
+      "#*.......#.##",
+      "#.X##.#.*X..#",
+      "#E#.#.XX..*O#",
+      "#############"
+    ]
+  },
+  {
+    "number": 93,
+    "name": "Spacetime Fold",
+    "subtitle": "Fold the station in half with well-timed wormhole jumps.",
+    "par": 23,
+    "grid": [
+      "#############",
+      "#@*#.X.....*#",
+      "#...XX.#...+#",
+      "#O..*##X.X###",
+      "#..#XX.#..X.#",
+      "#....##++..##",
+      "##....#.....#",
+      "#.#.#....O..#",
+      "#.#.*.#.#+.E#",
+      "#############"
+    ]
+  },
+  {
+    "number": 94,
+    "name": "Relativity Bay",
+    "subtitle": "Every clamp stop sets up a multi-step rebound chain.",
+    "par": 21,
+    "grid": [
+      "#############",
+      "#.#.#.X..#.E#",
+      "#.X.#..#*.+##",
+      "#X#.....#O..#",
+      "##.#.#....#X#",
+      "#X....*+.*.##",
+      "#.#..X..O..+#",
+      "#X#.......#+#",
+      "#@...#..#*.X#",
+      "#############"
+    ]
+  },
+  {
+    "number": 95,
+    "name": "Wormhole Nexus",
+    "subtitle": "Master multi-warp momentum across the nexus chambers.",
+    "par": 19,
+    "grid": [
+      "#############",
+      "#@...##+#XX.#",
+      "#X...X#.....#",
+      "###.+.#*#...#",
+      "#X#.+.#..X#.#",
+      "##....#..X..#",
+      "#.....#+....#",
+      "#..#..#O*.*##",
+      "#*X.O.#....E#",
+      "#############"
+    ]
+  },
+  {
+    "number": 96,
+    "name": "Entropy Vault",
+    "subtitle": "Four cores sealed behind layered bulkheads and vents.",
+    "par": 21,
+    "grid": [
+      "#############",
+      "#.#..#..X#.@#",
+      "#...X....+.##",
+      "##.#X##+...O#",
+      "#X...X+.*.###",
+      "##..X.+#.#.O#",
+      "#...*#....*.#",
+      "#.....*##...#",
+      "#E..#....XX##",
+      "#############"
+    ]
+  },
+  {
+    "number": 97,
+    "name": "Gravity Lens",
+    "subtitle": "Bend your path around plasma fields via outer bumpers.",
+    "par": 19,
+    "grid": [
+      "#############",
+      "#@.X.+X.X.X.#",
+      "#.....*#..###",
+      "#O##.##...###",
+      "#..#.#.XXX#.#",
+      "#*.....#.#.+#",
+      "#...O..X.++.#",
+      "#..#......#*#",
+      "#.#...#...*E#",
+      "#############"
+    ]
+  },
+  {
+    "number": 98,
+    "name": "Deep Horizon",
+    "subtitle": "Near-final gauntlet with tight par and zero margin for error.",
+    "par": 22,
+    "grid": [
+      "#############",
+      "#.#.+......E#",
+      "##...X#...#X#",
+      "#X..#...#OX##",
+      "#.X.X.+...#.#",
+      "#.....#####.#",
+      "#*X.##*..#+.#",
+      "#*...#.O*.X.#",
+      "#@........#+#",
+      "#############"
+    ]
+  },
+  {
+    "number": 99,
+    "name": "Zero Kelvin",
+    "subtitle": "Penultimate sector \u2014 icy precision through the outer ring.",
+    "par": 19,
+    "grid": [
+      "#############",
+      "#@.##....+..#",
+      "#...##.X#.#.#",
+      "#..*.#..O##.#",
+      "##X#+...#..X#",
+      "#.*#.#.XX...#",
+      "#O#.+X*..##.#",
+      "#....*.#X...#",
+      "#X+........E#",
+      "#############"
+    ]
+  },
+  {
+    "number": 100,
+    "name": "Singularity Apex",
+    "subtitle": "Sector 100: the ultimate zero-gravity orbital challenge.",
+    "par": 22,
+    "grid": [
+      "#############",
+      "#X+#X....+.@#",
+      "#*O..#.##+#.#",
+      "#.#X#......##",
+      "#...##*.#...#",
+      "##+O..+.*...#",
+      "##......##..#",
+      "##...XX#*...#",
+      "#E.XX.X#....#",
+      "#############"
+    ]
+  }
+]

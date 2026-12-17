@@ -1,10 +1,9 @@
-"""Unit tests for the Antigravity Drift game engine, wormholes, and solver."""
+"""Unit tests for the Antigravity Drift game engine, wormholes, and 100-sector campaign."""
 
 from __future__ import annotations
 
 import io
 import json
-import re
 import unittest
 from pathlib import Path
 
@@ -14,8 +13,10 @@ from antigravity_drift.levels import LEVELS, LevelDefinition
 
 
 class TestGameEngine(unittest.TestCase):
-    def test_campaign_has_15_sectors_all_solvable_at_par(self) -> None:
-        self.assertEqual(len(LEVELS), 15)
+    def test_campaign_has_100_unique_sectors_all_solvable_at_par(self) -> None:
+        self.assertEqual(len(LEVELS), 100)
+        self.assertEqual(len({lvl.name for lvl in LEVELS}), 100)
+
         for idx, lvl in enumerate(LEVELS, start=1):
             self.assertEqual(lvl.number, idx)
             solution = solve_level(lvl)
@@ -44,16 +45,12 @@ class TestGameEngine(unittest.TestCase):
                 )
 
     def test_web_levels_match_python_levels(self) -> None:
-        js_path = Path(__file__).resolve().parents[1] / "docs" / "game.js"
+        js_path = Path(__file__).resolve().parents[1] / "docs" / "levels.js"
         source = js_path.read_text(encoding="utf-8")
-        match = re.search(r"const LEVELS = (\[.*?\n  \]);", source, re.DOTALL)
-        self.assertIsNotNone(match, "Could not locate LEVELS array in docs/game.js")
-        assert match is not None
-        # Convert JS object literal keys/trailing commas to valid JSON for strict parity check.
-        js_array = match.group(1)
-        json_like = re.sub(r"(\s)(number|name|subtitle|par|grid):", r'\1"\2":', js_array)
-        json_like = re.sub(r",(\s*[}\]])", r"\1", json_like)
-        web_levels = json.loads(json_like)
+        prefix = "window.ANTIGRAVITY_LEVELS = "
+        start = source.index(prefix) + len(prefix)
+        end = source.rindex(";")
+        web_levels = json.loads(source[start:end])
 
         self.assertEqual(len(web_levels), len(LEVELS))
         for py_lvl, web_lvl in zip(LEVELS, web_levels):
@@ -71,7 +68,7 @@ class TestGameEngine(unittest.TestCase):
 
     def test_magnetic_clamp_stops_glide_mid_corridor(self) -> None:
         custom = LevelDefinition(
-            number=99,
+            number=999,
             name="Clamp Sector",
             subtitle="Verify clamp stop",
             par=2,
@@ -95,7 +92,7 @@ class TestGameEngine(unittest.TestCase):
 
     def test_wormhole_preserves_momentum_and_avoids_loops(self) -> None:
         custom = LevelDefinition(
-            number=96,
+            number=996,
             name="Wormhole Warp",
             subtitle="Verify momentum warp across bulkhead",
             par=1,
@@ -113,9 +110,8 @@ class TestGameEngine(unittest.TestCase):
         self.assertEqual(outcome.status, "won")
         self.assertEqual(state.position, (2, 7))
 
-        # Two wormholes facing each other on the same row must terminate cleanly (single warp per thrust).
         loop_guard = LevelDefinition(
-            number=95,
+            number=995,
             name="Loop Guard",
             subtitle="Ensure single warp per thrust",
             par=1,
@@ -133,7 +129,7 @@ class TestGameEngine(unittest.TestCase):
 
     def test_invalid_wormhole_count_raises(self) -> None:
         broken = LevelDefinition(
-            number=94,
+            number=994,
             name="Broken Wormhole",
             subtitle="Only one O tile",
             par=1,
@@ -148,7 +144,7 @@ class TestGameEngine(unittest.TestCase):
 
     def test_exit_stays_locked_until_all_cores_collected(self) -> None:
         custom = LevelDefinition(
-            number=98,
+            number=998,
             name="Locked Exit",
             subtitle="Pass through locked exit",
             par=2,
@@ -171,7 +167,7 @@ class TestGameEngine(unittest.TestCase):
 
     def test_hazard_crash_and_undo_recovery(self) -> None:
         custom = LevelDefinition(
-            number=97,
+            number=997,
             name="Hazard Undo",
             subtitle="Crash then undo",
             par=2,

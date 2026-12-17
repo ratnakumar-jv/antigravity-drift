@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "antigravity-drift"
-version = "0.3.0"
-description = "Antigravity Drift — a zero-gravity grid puzzle game in pure Python."
+version = "0.4.0"
+description = "Antigravity Drift — a 100-sector zero-gravity grid puzzle game in pure Python."
 readme = "README.md"
 requires-python = ">=3.10"
 
@@ -14,3 +14,6 @@ antigravity-drift = "antigravity_drift.main:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+antigravity_drift = ["levels_data.json"]

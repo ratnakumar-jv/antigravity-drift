@@ -1,8 +1,10 @@
-"""Handcrafted and BFS-verified zero-gravity puzzle sectors for Antigravity Drift."""
+"""Handcrafted and BFS-verified zero-gravity puzzle sectors (1–100) for Antigravity Drift."""
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
+from pathlib import Path
 
 
 @dataclass(frozen=True)
@@ -16,243 +18,19 @@ class LevelDefinition:
     grid: tuple[str, ...]
 
 
-LEVELS: tuple[LevelDefinition, ...] = (
-    LevelDefinition(
-        number=1,
-        name="Docking Bay Alpha",
-        subtitle="Learn zero-G inertia: you glide until you hit a hull wall.",
-        par=4,
-        grid=(
-            "#########",
-            "#@....*.#",
-            "#..#....#",
-            "#.....#.#",
-            "#.#.....#",
-            "#*.....E#",
-            "#########",
-        ),
-    ),
-    LevelDefinition(
-        number=2,
-        name="Magnetic Clamps",
-        subtitle="Magnetic '+' clamps halt your drift mid-corridor.",
-        par=6,
-        grid=(
-            "##########",
-            "#@..+....#",
-            "#..#....*#",
-            "#...X.#..#",
-            "#*..+....#",
-            "#..#...E.#",
-            "##########",
-        ),
-    ),
-    LevelDefinition(
-        number=3,
-        name="Plasma Corridor",
-        subtitle="Weave around 'X' plasma vents using hull rebounds and clamps.",
-        par=8,
-        grid=(
-            "###########",
-            "#@X..X#XX*#",
-            "#...#...#.#",
-            "##......+.#",
-            "#.###.....#",
-            "##...+..*E#",
-            "###########",
-        ),
-    ),
-    LevelDefinition(
-        number=4,
-        name="Orbital Relay",
-        subtitle="Collect all three energy cores across a tight bulkhead maze.",
-        par=10,
-        grid=(
-            "###########",
-            "#@.#X.##..#",
-            "#X.....#X.#",
-            "#..#..#...#",
-            "#...X##X..#",
-            "#**.+*.#..#",
-            "#+...#.+.E#",
-            "###########",
-        ),
-    ),
-    LevelDefinition(
-        number=5,
-        name="Singularity Core",
-        subtitle="Master momentum, magnetic clamps, and plasma fields to escape.",
-        par=14,
-        grid=(
-            "############",
-            "#@........+#",
-            "#*##X.*.X#+#",
-            "#..X.#.....#",
-            "#.#.##..#..#",
-            "#.X#X.X.*+.#",
-            "##..#..#..E#",
-            "############",
-        ),
-    ),
-    LevelDefinition(
-        number=6,
-        name="Wormhole Gate",
-        subtitle="Enter an 'O' wormhole to warp across the station while keeping momentum.",
-        par=7,
-        grid=(
-            "##########",
-            "#@...O...#",
-            "#.X.X+..O#",
-            "#.#*..#.*#",
-            "##...###.#",
-            "#..+..#.E#",
-            "##########",
-        ),
-    ),
-    LevelDefinition(
-        number=7,
-        name="Phase Shift",
-        subtitle="Use a wormhole jump to breach a sealed bulkhead lane.",
-        par=10,
-        grid=(
-            "###########",
-            "#@O...#.#+#",
-            "#....#.X#.#",
-            "##..+..XX*#",
-            "#.#*.#....#",
-            "#..##O...E#",
-            "###########",
-        ),
-    ),
-    LevelDefinition(
-        number=8,
-        name="Gravity Well",
-        subtitle="Chain magnetic clamps and multi-warp rebounds around plasma vents.",
-        par=11,
-        grid=(
-            "###########",
-            "#@..*X....#",
-            "#.#X.##..X#",
-            "#...+O.#..#",
-            "#.*#O.+..+#",
-            "##..X*#...#",
-            "#.##.#...E#",
-            "###########",
-        ),
-    ),
-    LevelDefinition(
-        number=9,
-        name="Solar Flare",
-        subtitle="Thread narrow plasma shields using a precision wormhole drop.",
-        par=12,
-        grid=(
-            "###########",
-            "#@.O......#",
-            "##+.#X..+##",
-            "#.#XO.#X*.#",
-            "###.X..#.+#",
-            "#..#X#..#.#",
-            "#.**.....E#",
-            "###########",
-        ),
-    ),
-    LevelDefinition(
-        number=10,
-        name="Twin Bulkhead",
-        subtitle="Two sealed chambers linked only by a quantum wormhole conduit.",
-        par=13,
-        grid=(
-            "###########",
-            "#@.O###.+*#",
-            "#.*..#...O#",
-            "#..*.#.#+.#",
-            "#XX#.#....#",
-            "#....#X..##",
-            "#.+..##X.E#",
-            "###########",
-        ),
-    ),
-    LevelDefinition(
-        number=11,
-        name="Cryo Conduit",
-        subtitle="Loop through the wormhole four times to sweep every core.",
-        par=13,
-        grid=(
-            "############",
-            "#@.#...#..X#",
-            "#O....*....#",
-            "#.#.#X#.+..#",
-            "#..O#.+X..##",
-            "#.#*#+.X...#",
-            "#*##.X.##.E#",
-            "############",
-        ),
-    ),
-    LevelDefinition(
-        number=12,
-        name="Reactor Bypass",
-        subtitle="Navigate twin plasma corridors with surgical magnetic clamp stops.",
-        par=14,
-        grid=(
-            "############",
-            "#@##X....#.#",
-            "#.*OX.O.*..#",
-            "#*...#++.###",
-            "##....#..X.#",
-            "##X#...X#.##",
-            "#X.#.+....E#",
-            "############",
-        ),
-    ),
-    LevelDefinition(
-        number=13,
-        name="Event Horizon",
-        subtitle="Four energy cores guarded by dense plasma emitters.",
-        par=15,
-        grid=(
-            "############",
-            "#@...*..O.##",
-            "#.#+#.X.*###",
-            "#..+.##...*#",
-            "#.#...+##..#",
-            "#....+..X.X#",
-            "#.#.#.....O#",
-            "#...X*X#X#E#",
-            "############",
-        ),
-    ),
-    LevelDefinition(
-        number=14,
-        name="Quantum Drift",
-        subtitle="High-velocity rebounds through an intricate four-core relay.",
-        par=17,
-        grid=(
-            "############",
-            "#@..##.....#",
-            "#+O..#...*##",
-            "#.###X....X#",
-            "##.X..*.++##",
-            "#.#..X#X.O##",
-            "#..+.*..#.##",
-            "#.X..#...*E#",
-            "############",
-        ),
-    ),
-    LevelDefinition(
-        number=15,
-        name="Omega Station",
-        subtitle="The final zero-gravity gauntlet — master every system to dock.",
-        par=19,
-        grid=(
-            "#############",
-            "#@..##.+..###",
-            "##*.#.##....#",
-            "#......O.**.#",
-            "##..XX##X..##",
-            "#..OX.....#+#",
-            "#..X...#+...#",
-            "#.+#X..#.*XE#",
-            "#############",
-        ),
-    ),
-)
+def _load_levels() -> tuple[LevelDefinition, ...]:
+    data_path = Path(__file__).with_name("levels_data.json")
+    raw = json.loads(data_path.read_text(encoding="utf-8"))
+    return tuple(
+        LevelDefinition(
+            number=int(item["number"]),
+            name=str(item["name"]),
+            subtitle=str(item["subtitle"]),
+            par=int(item["par"]),
+            grid=tuple(item["grid"]),
+        )
+        for item in raw
+    )
+
+
+LEVELS: tuple[LevelDefinition, ...] = _load_levels()
