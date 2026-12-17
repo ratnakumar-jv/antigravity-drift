@@ -1,4 +1,4 @@
-# Antigravity Drift (`antigravity-test-project`)
+# Antigravity Drift
 
 A zero-gravity grid puzzle game written in pure standard-library Python—complete with 5 escalating sectors, magnetic clamps, plasma hazards, star ratings, undo/restart history, and a built-in Breadth-First Search (BFS) optimal-path solver for live hints and auto-demo mode.
 
@@ -27,34 +27,34 @@ In zero gravity, firing your thrusters (`W` / `A` / `S` / `D`) sends your drift-
 Play interactively in your terminal (zero external dependencies):
 
 ```bash
-PYTHONPATH=src python3 -m antigravity_test_project
+PYTHONPATH=src python3 -m antigravity_drift
 ```
 
 List all 5 sectors:
 
 ```bash
-PYTHONPATH=src python3 -m antigravity_test_project --list-levels
+PYTHONPATH=src python3 -m antigravity_drift --list-levels
 ```
 
 Watch the BFS solver auto-play a sector:
 
 ```bash
-PYTHONPATH=src python3 -m antigravity_test_project --demo --level 3
+PYTHONPATH=src python3 -m antigravity_drift --demo --level 3
 ```
 
 Start on a specific sector:
 
 ```bash
-PYTHONPATH=src python3 -m antigravity_test_project --level 4
+PYTHONPATH=src python3 -m antigravity_drift --level 4
 ```
 
 ## Project Structure
 
 ```text
-antigravity-test-project/
+antigravity-drift/
 ├── pyproject.toml
 ├── src/
-│   └── antigravity_test_project/
+│   └── antigravity_drift/
 │       ├── __init__.py
 │       ├── __main__.py
 │       ├── cli.py        # ANSI renderer, interactive loop, auto-demo

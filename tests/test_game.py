@@ -5,9 +5,9 @@ from __future__ import annotations
 import io
 import unittest
 
-from antigravity_test_project.cli import play_interactive, render_board, run_demo
-from antigravity_test_project.game import Direction, GameState, get_level, solve_level
-from antigravity_test_project.levels import LEVELS, LevelDefinition
+from antigravity_drift.cli import play_interactive, render_board, run_demo
+from antigravity_drift.game import Direction, GameState, get_level, solve_level
+from antigravity_drift.levels import LEVELS, LevelDefinition
 
 
 class TestGameEngine(unittest.TestCase):
@@ -39,8 +39,8 @@ class TestGameEngine(unittest.TestCase):
     def test_magnetic_clamp_stops_glide_mid_corridor(self) -> None:
         custom = LevelDefinition(
             number=99,
-            name="Clamp Test",
-            subtitle="Test clamp stop",
+            name="Clamp Sector",
+            subtitle="Verify clamp stop",
             par=2,
             grid=(
                 "#######",
@@ -75,7 +75,6 @@ class TestGameEngine(unittest.TestCase):
         state = GameState(custom)
         outcome = state.move(Direction.RIGHT)
         self.assertTrue(outcome.moved)
-        # Glides past E (locked), collects *, stops at wall
         self.assertEqual(state.status, "playing")
         self.assertTrue(state.exit_unlocked)
         self.assertEqual(state.position, (1, 4))
@@ -124,7 +123,6 @@ class TestGameEngine(unittest.TestCase):
     def test_star_rating_tiers(self) -> None:
         lvl = get_level(1)
         state = GameState(lvl)
-        # Waste 2 extra moves (Right, Left) before optimal 4-move solution -> 6 moves (par+2 => 2 stars)
         state.move(Direction.RIGHT)
         state.move(Direction.LEFT)
         for direction in solve_level(lvl) or []:

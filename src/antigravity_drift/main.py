@@ -1,4 +1,4 @@
-"""CLI entry point for Antigravity Drift and starter utilities."""
+"""CLI entry point for Antigravity Drift."""
 
 from __future__ import annotations
 
@@ -8,17 +8,11 @@ from .cli import play_interactive, run_demo
 from .levels import LEVELS
 
 
-def greet(name: str = "world") -> str:
-    """Return a friendly greeting message."""
-    cleaned = name.strip() or "world"
-    return f"Hello, {cleaned}!"
-
-
 def main(argv: list[str] | None = None) -> int:
     """Parse CLI arguments and launch Antigravity Drift (or demo/list mode)."""
     parser = argparse.ArgumentParser(
         prog="antigravity-drift",
-        description="Antigravity Drift — a zero-gravity grid puzzle game in Python.",
+        description="Antigravity Drift — a zero-gravity grid puzzle game in pure Python.",
     )
     parser.add_argument(
         "--level",
@@ -43,16 +37,7 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Disable ANSI color output.",
     )
-    parser.add_argument(
-        "--greet",
-        metavar="NAME",
-        help="Print a quick greeting instead of launching the game.",
-    )
     args = parser.parse_args(argv)
-
-    if args.greet is not None:
-        print(greet(args.greet))
-        return 0
 
     if args.list_levels:
         print("Antigravity Drift — Playable Sectors:")

@@ -1,4 +1,4 @@
-"""Allow running the game with `python3 -m antigravity_test_project`."""
+"""Allow running the game with `python3 -m antigravity_drift`."""
 
 from .main import main
 
