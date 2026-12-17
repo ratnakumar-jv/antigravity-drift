@@ -1,28 +1,36 @@
-"""Unit tests for antigravity_test_project."""
+"""Unit tests for the Antigravity Drift CLI entry point."""
 
 import io
 import unittest
 from contextlib import redirect_stdout
 
-from antigravity_test_project.main import greet, main
+from antigravity_drift.main import main
 
 
-class TestMain(unittest.TestCase):
-    def test_greet_default(self) -> None:
-        self.assertEqual(greet(), "Hello, world!")
-
-    def test_greet_custom_name(self) -> None:
-        self.assertEqual(greet("Antigravity"), "Hello, Antigravity!")
-
-    def test_greet_blank_falls_back_to_world(self) -> None:
-        self.assertEqual(greet("   "), "Hello, world!")
-
-    def test_cli_main_prints_greeting(self) -> None:
+class TestMainCLI(unittest.TestCase):
+    def test_cli_list_levels(self) -> None:
         buf = io.StringIO()
         with redirect_stdout(buf):
-            exit_code = main(["--name", "GitHub"])
+            exit_code = main(["--list-levels"])
         self.assertEqual(exit_code, 0)
-        self.assertEqual(buf.getvalue().strip(), "Hello, GitHub!")
+        output = buf.getvalue()
+        self.assertIn("Docking Bay Alpha", output)
+        self.assertIn("Singularity Core", output)
+
+    def test_cli_demo_mode(self) -> None:
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            exit_code = main(["--demo", "--level", "2", "--no-color"])
+        self.assertEqual(exit_code, 0)
+        self.assertIn("Airlock docked in 6 moves!", buf.getvalue())
+
+    def test_cli_demo_all_levels(self) -> None:
+        for level_num in range(1, 6):
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                exit_code = main(["--demo", "--level", str(level_num), "--no-color"])
+            self.assertEqual(exit_code, 0)
+            self.assertIn("Airlock docked in", buf.getvalue())
 
 
 if __name__ == "__main__":

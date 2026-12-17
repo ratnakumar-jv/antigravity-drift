@@ -3,14 +3,14 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "antigravity-test-project"
-version = "0.1.0"
-description = "A starter Python test project created in Antigravity."
+name = "antigravity-drift"
+version = "0.2.0"
+description = "Antigravity Drift — a zero-gravity grid puzzle game in pure Python."
 readme = "README.md"
 requires-python = ">=3.10"
 
 [project.scripts]
-antigravity-test = "antigravity_test_project.main:main"
+antigravity-drift = "antigravity_drift.main:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
