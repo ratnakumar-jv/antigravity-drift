@@ -120,22 +120,22 @@ body {
   border-color: var(--line-strong);
 }
 
-/* Sector strip */
+/* Sector grid — shows all 15 sectors at a glance (5x3 on desktop) */
 .sector-strip {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
-  overflow-x: auto;
-  padding-bottom: 4px;
 }
 
 .sector-tab {
   appearance: none;
-  flex: 1 0 130px;
+  width: 100%;
+  min-width: 0;
   text-align: left;
   background: var(--bg-surface);
   border: 1px solid var(--line-subtle);
   border-radius: var(--radius-md);
-  padding: 10px 12px;
+  padding: 8px 10px;
   color: var(--text-secondary);
   cursor: pointer;
   transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
@@ -148,7 +148,7 @@ body {
 }
 
 .sector-tab[aria-selected="true"] {
-  background: var(--bg-elevated);
+  background: hsl(216, 16%, 20%);
   border-color: var(--text-secondary);
   color: var(--text-primary);
 }
@@ -158,9 +158,9 @@ body {
   align-items: center;
   justify-content: space-between;
   font-family: var(--font-mono);
-  font-size: 0.76rem;
+  font-size: 0.72rem;
   color: var(--text-muted);
-  margin-bottom: 3px;
+  margin-bottom: 2px;
 }
 
 .sector-tab[aria-selected="true"] .sector-tab-top {
@@ -169,11 +169,11 @@ body {
 
 .sector-stars {
   color: var(--core-amber);
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
 }
 
 .sector-tab-name {
-  font-size: 0.88rem;
+  font-size: 0.84rem;
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
@@ -553,6 +553,10 @@ body {
 }
 
 @media (max-width: 820px) {
+  .sector-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .workspace {
     grid-template-columns: 1fr;
   }
@@ -571,6 +575,10 @@ body {
 @media (max-width: 520px) {
   .app-shell {
     padding: 16px 12px 28px;
+  }
+
+  .sector-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .controls-panel {
