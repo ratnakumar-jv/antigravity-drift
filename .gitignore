@@ -8,6 +8,11 @@ __pycache__/
 venv/
 env/
 
+# Node.js
+node_modules/
+.env
+.env.*
+
 # Packaging / build artifacts
 build/
 dist/

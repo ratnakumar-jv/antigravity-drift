@@ -80,7 +80,10 @@ class TestDailyChallenge(unittest.TestCase):
         py_levels = [generate_daily_level(d) for d in dates]
 
         js_script = (
-            "const d = require('./docs/daily.js');"
+            "const fs = require('fs'), vm = require('vm');"
+            "const sandbox = { window: {}, Date, Math, Set, Map, Number, String, Error };"
+            "vm.runInNewContext(fs.readFileSync('./docs/daily.js', 'utf8'), sandbox);"
+            "const d = sandbox.window.AntigravityDaily;"
             f"const dates = {json.dumps(dates)};"
             "const levels = dates.map(x => d.generateDailyLevel(x));"
             "let st = {streak:0, bestStreak:0, lastCompletedDate:null};"

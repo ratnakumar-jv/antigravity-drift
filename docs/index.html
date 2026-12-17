@@ -6,7 +6,7 @@
   <title>Antigravity Drift — 100-Sector Zero-Gravity Puzzle &amp; Daily Challenge</title>
   <meta
     name="description"
-    content="Play Antigravity Drift in your browser: 100 zero-gravity orbital sectors, a procedural Daily Challenge with streak tracking, speedrun timers, Ghost Replay of optimal Par paths, and thruster particle FX."
+    content="Play Antigravity Drift in your browser: 100 zero-gravity orbital sectors, procedural Daily Challenge with streaks, speedrun timers, Ghost Replay, personal stats, and global pilot leaderboard."
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -14,18 +14,20 @@
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@400;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css?v=0.5.0" />
+  <link rel="stylesheet" href="./styles.css?v=0.6.0" />
 </head>
 <body>
   <main class="app-shell">
     <header class="topbar">
       <div class="brand">
         <h1>Antigravity Drift</h1>
-        <p>100 zero-gravity orbital sectors &amp; Daily Challenge &mdash; beat Par and set your speedrun record.</p>
+        <p>100 zero-gravity orbital sectors &amp; Daily Challenge &mdash; beat Par, set records, and climb the pilot leaderboard.</p>
       </div>
       <div class="topbar-meta">
         <span id="streakBadge" class="streak-badge" aria-label="Daily Challenge streak">Streak: 0d</span>
         <span id="campaignScore" class="campaign-score" aria-label="Campaign stars earned">★ 0 / 300</span>
+        <button id="btnStats" type="button" class="icon-btn accent-btn">Stats &amp; Players</button>
+        <button id="btnAuth" type="button" class="icon-btn">Sign in with Google</button>
         <button id="btnSound" type="button" class="icon-btn" aria-pressed="true">Sound: ON</button>
       </div>
     </header>
@@ -56,7 +58,10 @@
 
           <div class="status-bar" aria-live="polite">
             <span id="statusText" class="status-text"></span>
-            <button id="btnNext" type="button" class="next-btn hidden">Next Sector &rarr;</button>
+            <div class="status-actions">
+              <button id="btnSaveScore" type="button" class="mini-action-btn hidden">Sign in to Save Score</button>
+              <button id="btnNext" type="button" class="next-btn hidden">Next Sector &rarr;</button>
+            </div>
           </div>
         </div>
 
@@ -167,13 +172,103 @@
     <footer class="footer">
       <span>Keyboard: WASD / Arrows &middot; H Hint &middot; G Ghost Replay &middot; U Undo &middot; R Restart &middot; Swipe supported</span>
       <a href="https://github.com/ratnakumar-jv/antigravity-drift" target="_blank" rel="noopener noreferrer">
-        View Python Source on GitHub &rarr;
+        View Source on GitHub &rarr;
       </a>
     </footer>
   </main>
 
-  <script src="./levels.js?v=0.5.0"></script>
-  <script src="./daily.js?v=0.5.0"></script>
-  <script src="./game.js?v=0.5.0"></script>
+  <!-- Personal Stats & Global Players Modal -->
+  <div id="statsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="statsModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h2 id="statsModalTitle" class="modal-title">Pilot Telemetry &amp; Global Players</h2>
+          <p id="statsAccountLine" class="modal-subtitle">Sign in with Google to sync stats and view live player details.</p>
+        </div>
+        <button id="btnCloseStats" type="button" class="icon-btn" aria-label="Close stats">Close</button>
+      </div>
+
+      <div id="authNotice" class="auth-notice hidden" role="alert"></div>
+
+      <div class="modal-tabs" role="tablist">
+        <button id="tabPersonal" type="button" class="modal-tab" role="tab" aria-selected="true">My Stats</button>
+        <button id="tabGlobal" type="button" class="modal-tab" role="tab" aria-selected="false">Global Players &amp; Leaderboard</button>
+      </div>
+
+      <!-- Personal Stats Pane -->
+      <div id="panePersonal" class="modal-pane">
+        <div class="kpi-grid">
+          <div class="kpi-tile">
+            <span class="kpi-label">Runs Played</span>
+            <strong id="kpiMyRuns" class="kpi-val">0</strong>
+          </div>
+          <div class="kpi-tile">
+            <span class="kpi-label">Sectors Cleared</span>
+            <strong id="kpiMyClears" class="kpi-val">0 / 100</strong>
+          </div>
+          <div class="kpi-tile">
+            <span class="kpi-label">Win Rate</span>
+            <strong id="kpiMyWinRate" class="kpi-val">--</strong>
+          </div>
+          <div class="kpi-tile">
+            <span class="kpi-label">Plasma Crashes</span>
+            <strong id="kpiMyCrashes" class="kpi-val">0</strong>
+          </div>
+          <div class="kpi-tile">
+            <span class="kpi-label">Avg vs. Par</span>
+            <strong id="kpiMyAvgPar" class="kpi-val">--</strong>
+          </div>
+          <div class="kpi-tile">
+            <span class="kpi-label">Fastest Clear</span>
+            <strong id="kpiMyFastest" class="kpi-val">--</strong>
+          </div>
+        </div>
+
+        <div id="personalSyncRow" class="sync-banner">
+          <span id="personalSyncText">Sign in with Google to save your progress and appear on the global pilot roster.</span>
+          <button id="btnSyncSignIn" type="button" class="action-btn primary">Sign in with Google</button>
+        </div>
+
+        <h3 class="panel-title">Fastest Cleared Sectors</h3>
+        <div id="personalBestList" class="records-table"></div>
+      </div>
+
+      <!-- Global Players Pane -->
+      <div id="paneGlobal" class="modal-pane hidden">
+        <div id="globalSignedOut" class="sync-banner">
+          <span>Sign in with Google to view total players, pilot details, leaderboard rankings, and recent runs.</span>
+          <button id="btnGlobalSignIn" type="button" class="action-btn primary">Sign in with Google</button>
+        </div>
+
+        <div id="globalSignedIn" class="hidden">
+          <div class="kpi-grid kpi-grid-3">
+            <div class="kpi-tile">
+              <span class="kpi-label">Total Players</span>
+              <strong id="kpiGlobalPlayers" class="kpi-val">0</strong>
+            </div>
+            <div class="kpi-tile">
+              <span class="kpi-label">Total Runs Played</span>
+              <strong id="kpiGlobalRuns" class="kpi-val">0</strong>
+            </div>
+            <div class="kpi-tile">
+              <span class="kpi-label">Total Sectors Cleared</span>
+              <strong id="kpiGlobalClears" class="kpi-val">0</strong>
+            </div>
+          </div>
+
+          <h3 class="panel-title">Pilot Roster &amp; Leaderboard</h3>
+          <div id="globalPlayersList" class="records-table"></div>
+
+          <h3 class="panel-title" style="margin-top: 14px;">Recent Runs</h3>
+          <div id="globalRunsList" class="records-table"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./levels.js?v=0.6.0"></script>
+  <script src="./daily.js?v=0.6.0"></script>
+  <script src="./firebase-bundle.js?v=0.6.0"></script>
+  <script src="./game.js?v=0.6.0"></script>
 </body>
 </html>

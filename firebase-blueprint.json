@@ -1,0 +1,201 @@
+{
+  "entities": {
+    "PlayerProfile": {
+      "title": "Player Profile",
+      "description": "Compact PII-free scalar summary for the global pilot roster and leaderboard.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the player who owns this profile.",
+          "maxLength": 128
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Pilot display name shown on the player roster and leaderboard.",
+          "maxLength": 60
+        },
+        "totalRuns": {
+          "type": "integer",
+          "description": "Total sector attempts played by this pilot."
+        },
+        "totalClears": {
+          "type": "integer",
+          "description": "Total completed runs across campaign and Daily Challenge."
+        },
+        "totalCrashes": {
+          "type": "integer",
+          "description": "Total plasma vent crashes encountered."
+        },
+        "totalStars": {
+          "type": "integer",
+          "description": "Total campaign stars earned across Sectors 1-100 (0-300)."
+        },
+        "sectorsCleared": {
+          "type": "integer",
+          "description": "Number of unique campaign sectors cleared (0-100)."
+        },
+        "totalMovesOnClears": {
+          "type": "integer",
+          "description": "Cumulative moves used across cleared runs for avg moves vs. par."
+        },
+        "totalParOnClears": {
+          "type": "integer",
+          "description": "Cumulative par across cleared runs."
+        },
+        "currentStreak": {
+          "type": "integer",
+          "description": "Active Daily Challenge streak in days."
+        },
+        "bestStreak": {
+          "type": "integer",
+          "description": "Longest Daily Challenge streak achieved."
+        },
+        "lastCompletedDaily": {
+          "type": "string",
+          "description": "Last completed Daily Challenge ISO date (YYYY-MM-DD) or empty string.",
+          "maxLength": 10
+        },
+        "fastestClearMs": {
+          "type": "integer",
+          "description": "Fastest sector clear time in milliseconds (0 if none yet, else 10-3600000)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore server timestamp (request.time) of the latest profile update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "totalRuns",
+        "totalClears",
+        "totalCrashes",
+        "totalStars",
+        "sectorsCleared",
+        "totalMovesOnClears",
+        "totalParOnClears",
+        "currentStreak",
+        "bestStreak",
+        "lastCompletedDaily",
+        "fastestClearMs",
+        "updatedAt"
+      ]
+    },
+    "PlayerProgress": {
+      "title": "Player Progress",
+      "description": "Owner-only per-sector star ratings, personal best speedrun times, and Daily Challenge records.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner.",
+          "maxLength": 128
+        },
+        "sectorStars": {
+          "type": "object",
+          "description": "Map of sector number string ('1'..'100') to best star rating (1..3)."
+        },
+        "sectorTimes": {
+          "type": "object",
+          "description": "Map of sector number string ('1'..'100') to best clear time in ms."
+        },
+        "dailyRecords": {
+          "type": "object",
+          "description": "Map of ISO date string to best daily moves, stars, and timeMs."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore server timestamp (request.time) of the latest sync."
+        }
+      },
+      "required": [
+        "ownerId",
+        "sectorStars",
+        "sectorTimes",
+        "dailyRecords",
+        "updatedAt"
+      ]
+    },
+    "RunRecord": {
+      "title": "Run Record",
+      "description": "Immutable record of a completed campaign or Daily Challenge sector run.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the player who completed the run.",
+          "maxLength": 128
+        },
+        "playerName": {
+          "type": "string",
+          "description": "Pilot display name shown in the recent runs feed.",
+          "maxLength": 60
+        },
+        "mode": {
+          "type": "string",
+          "description": "Run mode: 'campaign' or 'daily'.",
+          "maxLength": 16
+        },
+        "sectorNumber": {
+          "type": "integer",
+          "description": "Campaign sector number (1-100) or 0 for Daily Challenge."
+        },
+        "sectorName": {
+          "type": "string",
+          "description": "Display name of the cleared sector.",
+          "maxLength": 80
+        },
+        "moves": {
+          "type": "integer",
+          "description": "Number of thrusts used to dock."
+        },
+        "par": {
+          "type": "integer",
+          "description": "BFS optimal par move count for the sector."
+        },
+        "stars": {
+          "type": "integer",
+          "description": "Star rating earned on this run (1-3, derived from moves vs par)."
+        },
+        "timeMs": {
+          "type": "integer",
+          "description": "Speedrun clear time in milliseconds (10-3600000)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore server timestamp (request.time) when the run was completed."
+        }
+      },
+      "required": [
+        "ownerId",
+        "playerName",
+        "mode",
+        "sectorNumber",
+        "sectorName",
+        "moves",
+        "par",
+        "stars",
+        "timeMs",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/players/{playerId}": {
+      "schema": "PlayerProfile",
+      "description": "Compact scalar per-player summary powering the global pilot roster and leaderboard."
+    },
+    "/players/{playerId}/private/progress": {
+      "schema": "PlayerProgress",
+      "description": "Owner-only per-sector stars, personal best times, and Daily Challenge history."
+    },
+    "/runs/{runId}": {
+      "schema": "RunRecord",
+      "description": "Immutable completed sector and Daily Challenge runs powering the recent plays feed."
+    }
+  }
+}

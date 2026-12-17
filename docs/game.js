@@ -3,6 +3,7 @@
 
   const LEVELS = window.ANTIGRAVITY_LEVELS || [];
   const Daily = window.AntigravityDaily;
+  const Cloud = window.AntigravityCloud || null;
 
   const ZONES = [
     { id: 0, range: "1–20", name: "Zone I · Orbital Dockyard", start: 0, end: 20 },
@@ -19,10 +20,6 @@
     RIGHT: { dr: 0, dc: 1, label: "RIGHT", key: "D" },
   };
 
-  const STARS_KEY = "antigravity_drift_stars_v1";
-  const TIMES_KEY = "antigravity_drift_times_v1";
-  const DAILY_KEY = "antigravity_drift_daily_v1";
-
   let currentIdx = 0;
   let activeZone = 0;
   let isDailyMode = false;
@@ -34,10 +31,32 @@
   let soundEnabled = true;
   let audioCtx = null;
 
+  // Player stats state (in-memory for current session; persisted to Firestore when signed in)
+  let currentUser = null;
+  let unsubGlobal = null;
+  let globalPlayers = [];
+  let globalRuns = [];
+  let pendingUnsavedRun = null;
+
+  const myStats = {
+    totalRuns: 0,
+    totalClears: 0,
+    totalCrashes: 0,
+    totalMovesOnClears: 0,
+    totalParOnClears: 0,
+    currentStreak: 0,
+    bestStreak: 0,
+    lastCompletedDaily: "",
+    sectorStars: {},
+    sectorTimes: {},
+    dailyRecords: {},
+  };
+
   // Speedrun timer state
   let timerStartMs = null;
   let elapsedMs = 0;
   let timerInterval = null;
+  let attemptCounted = false;
 
   // Ghost Replay overlay state
   let ghostActive = false;
@@ -55,6 +74,8 @@
     boardWrap: document.getElementById("boardWrap"),
     fxCanvas: document.getElementById("fxCanvas"),
     streakBadge: document.getElementById("streakBadge"),
+    btnStats: document.getElementById("btnStats"),
+    btnAuth: document.getElementById("btnAuth"),
     btnDaily: document.getElementById("btnDaily"),
     dailyStatus: document.getElementById("dailyStatus"),
     dailyTitle: document.getElementById("dailyTitle"),
@@ -78,20 +99,56 @@
     boardGrid: document.getElementById("boardGrid"),
     boardStage: document.getElementById("boardStage"),
     statusText: document.getElementById("statusText"),
+    btnSaveScore: document.getElementById("btnSaveScore"),
     btnNext: document.getElementById("btnNext"),
     btnHint: document.getElementById("btnHint"),
     btnGhost: document.getElementById("btnGhost"),
     btnUndo: document.getElementById("btnUndo"),
     btnRestart: document.getElementById("btnRestart"),
     btnSound: document.getElementById("btnSound"),
+    // Stats modal elements
+    statsModal: document.getElementById("statsModal"),
+    btnCloseStats: document.getElementById("btnCloseStats"),
+    statsAccountLine: document.getElementById("statsAccountLine"),
+    authNotice: document.getElementById("authNotice"),
+    tabPersonal: document.getElementById("tabPersonal"),
+    tabGlobal: document.getElementById("tabGlobal"),
+    panePersonal: document.getElementById("panePersonal"),
+    paneGlobal: document.getElementById("paneGlobal"),
+    kpiMyRuns: document.getElementById("kpiMyRuns"),
+    kpiMyClears: document.getElementById("kpiMyClears"),
+    kpiMyWinRate: document.getElementById("kpiMyWinRate"),
+    kpiMyCrashes: document.getElementById("kpiMyCrashes"),
+    kpiMyAvgPar: document.getElementById("kpiMyAvgPar"),
+    kpiMyFastest: document.getElementById("kpiMyFastest"),
+    personalSyncRow: document.getElementById("personalSyncRow"),
+    personalSyncText: document.getElementById("personalSyncText"),
+    btnSyncSignIn: document.getElementById("btnSyncSignIn"),
+    personalBestList: document.getElementById("personalBestList"),
+    globalSignedOut: document.getElementById("globalSignedOut"),
+    globalSignedIn: document.getElementById("globalSignedIn"),
+    btnGlobalSignIn: document.getElementById("btnGlobalSignIn"),
+    kpiGlobalPlayers: document.getElementById("kpiGlobalPlayers"),
+    kpiGlobalRuns: document.getElementById("kpiGlobalRuns"),
+    kpiGlobalClears: document.getElementById("kpiGlobalClears"),
+    globalPlayersList: document.getElementById("globalPlayersList"),
+    globalRunsList: document.getElementById("globalRunsList"),
   };
 
   function keyOf(r, c) {
     return `${r},${c}`;
   }
 
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
   function formatTime(ms) {
-    if (ms == null || Number.isNaN(ms)) return "--";
+    if (ms == null || Number.isNaN(ms) || ms <= 0) return "--";
     const sec = ms / 1000;
     if (sec < 60) return `${sec.toFixed(2)}s`;
     const mins = Math.floor(sec / 60);
@@ -99,80 +156,127 @@
     return `${mins}:${rem}`;
   }
 
-  // Storage helpers
-  function readJson(key, fallback) {
+  function formatRelativeTime(ts) {
+    if (!ts) return "";
+    let ms = NaN;
+    if (typeof ts === "object" && typeof ts.toMillis === "function") {
+      ms = ts.toMillis();
+    } else if (typeof ts === "object" && typeof ts.seconds === "number") {
+      ms = ts.seconds * 1000;
+    } else {
+      ms = Date.parse(String(ts));
+    }
+    if (Number.isNaN(ms)) return "";
+    const diffSec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+    if (diffSec < 60) return `${diffSec}s ago`;
+    if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
+    if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
+    return `${Math.floor(diffSec / 86400)}d ago`;
+  }
+
+  // Merge cloud profile with any in-session progress (keeps best stars, fastest times, max totals)
+  function mergeCloudProfile(profile) {
+    if (!profile) return;
+    myStats.totalRuns = Math.max(myStats.totalRuns, Number(profile.totalRuns) || 0);
+    myStats.totalClears = Math.max(myStats.totalClears, Number(profile.totalClears) || 0);
+    myStats.totalCrashes = Math.max(myStats.totalCrashes, Number(profile.totalCrashes) || 0);
+    myStats.totalMovesOnClears = Math.max(myStats.totalMovesOnClears, Number(profile.totalMovesOnClears) || 0);
+    myStats.totalParOnClears = Math.max(myStats.totalParOnClears, Number(profile.totalParOnClears) || 0);
+    myStats.bestStreak = Math.max(myStats.bestStreak, Number(profile.bestStreak) || 0);
+
+    if (profile.lastCompletedDaily && (!myStats.lastCompletedDaily || profile.lastCompletedDaily >= myStats.lastCompletedDaily)) {
+      myStats.lastCompletedDaily = profile.lastCompletedDaily;
+      myStats.currentStreak = Math.max(myStats.currentStreak, Number(profile.currentStreak) || 0);
+    }
+
+    if (profile.sectorStars && typeof profile.sectorStars === "object") {
+      for (const [k, v] of Object.entries(profile.sectorStars)) {
+        myStats.sectorStars[k] = Math.max(myStats.sectorStars[k] || 0, Number(v) || 0);
+      }
+    }
+    if (profile.sectorTimes && typeof profile.sectorTimes === "object") {
+      for (const [k, v] of Object.entries(profile.sectorTimes)) {
+        const ms = Number(v);
+        if (ms > 0 && (!myStats.sectorTimes[k] || ms < myStats.sectorTimes[k])) {
+          myStats.sectorTimes[k] = ms;
+        }
+      }
+    }
+    if (profile.dailyRecords && typeof profile.dailyRecords === "object") {
+      for (const [d, rec] of Object.entries(profile.dailyRecords)) {
+        const prev = myStats.dailyRecords[d];
+        if (!prev) {
+          myStats.dailyRecords[d] = { ...rec };
+        } else {
+          myStats.dailyRecords[d] = {
+            moves: Math.min(prev.moves, rec.moves),
+            stars: Math.max(prev.stars, rec.stars),
+            timeMs: Math.min(prev.timeMs, rec.timeMs),
+          };
+        }
+      }
+    }
+  }
+
+  function showAuthNotice(message, browserUrl = null) {
+    els.authNotice.innerHTML = escapeHtml(message);
+    if (browserUrl) {
+      const link = document.createElement("a");
+      link.href = browserUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "Open in Browser to Sign In";
+      els.authNotice.appendChild(link);
+    }
+    els.authNotice.classList.remove("hidden");
+  }
+
+  function clearAuthNotice() {
+    els.authNotice.classList.add("hidden");
+    els.authNotice.textContent = "";
+  }
+
+  async function triggerGoogleSignInAndSync() {
+    if (!Cloud) return;
+    clearAuthNotice();
     try {
-      return JSON.parse(localStorage.getItem(key) || "null") || fallback;
-    } catch {
-      return fallback;
+      const user = await Cloud.signInWithGoogle();
+      if (!user) return;
+      const existing = await Cloud.fetchMyProfile(user.uid);
+      if (existing) mergeCloudProfile(existing);
+      await Cloud.savePlayerProfile(myStats);
+      if (pendingUnsavedRun) {
+        const runToSave = pendingUnsavedRun;
+        pendingUnsavedRun = null;
+        await Cloud.recordCompletedRun(runToSave);
+      }
+      els.btnSaveScore.classList.add("hidden");
+      renderSectorPanel(false);
+      renderBoard();
+      renderStatsModal();
+    } catch (err) {
+      if (err && err.needsBrowserOpen) {
+        showAuthNotice(
+          "Sign-in popup was blocked or opened in an embedded frame.",
+          err.standaloneUrl || Cloud.getStandaloneUrl()
+        );
+      } else {
+        showAuthNotice(err instanceof Error ? err.message : "Could not complete sign-in.");
+      }
+      openStatsModal("personal");
     }
   }
 
-  function writeJson(key, val) {
+  async function syncStatsIfSignedIn(completedRun = null) {
+    if (!Cloud || !currentUser) return;
     try {
-      localStorage.setItem(key, JSON.stringify(val));
-    } catch {
-      // Ignore storage failures in restricted contexts.
+      await Cloud.savePlayerProfile(myStats);
+      if (completedRun) {
+        await Cloud.recordCompletedRun(completedRun);
+      }
+    } catch (err) {
+      console.error("Sync failed:", err);
     }
-  }
-
-  function loadBestStars() {
-    return readJson(STARS_KEY, {});
-  }
-
-  function saveBestStars(levelNumber, stars) {
-    const map = loadBestStars();
-    if (!map[levelNumber] || stars > map[levelNumber]) {
-      map[levelNumber] = stars;
-      writeJson(STARS_KEY, map);
-    }
-  }
-
-  function loadBestTimes() {
-    return readJson(TIMES_KEY, {});
-  }
-
-  function saveBestTime(levelNumber, ms) {
-    const map = loadBestTimes();
-    const prev = map[levelNumber];
-    if (prev == null || ms < prev) {
-      map[levelNumber] = ms;
-      writeJson(TIMES_KEY, map);
-      return true;
-    }
-    return false;
-  }
-
-  function loadDailyStore() {
-    return readJson(DAILY_KEY, {
-      streak: 0,
-      bestStreak: 0,
-      lastCompletedDate: null,
-      records: {},
-    });
-  }
-
-  function saveDailyWin(dateStr, moves, stars, ms) {
-    const store = loadDailyStore();
-    const updated = Daily ? Daily.recordDailyCompletion(store, dateStr) : store;
-    const prevRec = store.records[dateStr];
-    let isNewPb = false;
-    if (!prevRec || ms < prevRec.timeMs) {
-      isNewPb = true;
-    }
-    const nextRec = {
-      moves: prevRec ? Math.min(prevRec.moves, moves) : moves,
-      stars: prevRec ? Math.max(prevRec.stars, stars) : stars,
-      timeMs: prevRec ? Math.min(prevRec.timeMs, ms) : ms,
-    };
-    const nextStore = {
-      streak: updated.streak,
-      bestStreak: updated.bestStreak,
-      lastCompletedDate: updated.lastCompletedDate,
-      records: { ...store.records, [dateStr]: nextRec },
-    };
-    writeJson(DAILY_KEY, nextStore);
-    return { store: nextStore, isNewPb };
   }
 
   // Audio synth
@@ -383,10 +487,15 @@
     stopTimer();
     timerStartMs = null;
     elapsedMs = 0;
+    attemptCounted = false;
     els.metricTimer.textContent = "0.00s";
   }
 
   function startTimerIfNeeded() {
+    if (!attemptCounted) {
+      attemptCounted = true;
+      myStats.totalRuns += 1;
+    }
     if (timerStartMs !== null) return;
     timerStartMs = performance.now() - elapsedMs;
     timerInterval = setInterval(() => {
@@ -427,7 +536,7 @@
     }
   }
 
-  // Game physics & BFS solver
+  // Physics & BFS solver
   function parseLevel(lvl) {
     const rows = lvl.grid.length;
     const cols = lvl.grid[0].length;
@@ -567,16 +676,20 @@
 
   function renderDailyCard() {
     if (!dailyLevel) return;
-    const store = loadDailyStore();
-    const curStreak = Daily ? Daily.effectiveStreak(store, todayStr) : 0;
-    const rec = store.records[todayStr];
+    const streakObj = {
+      streak: myStats.currentStreak,
+      bestStreak: myStats.bestStreak,
+      lastCompletedDate: myStats.lastCompletedDaily || null,
+    };
+    const curStreak = Daily ? Daily.effectiveStreak(streakObj, todayStr) : 0;
+    const rec = myStats.dailyRecords[todayStr];
 
     els.streakBadge.textContent = `Streak: ${curStreak}d`;
     els.dailyTitle.textContent = dailyLevel.name;
     els.dailyPar.textContent = rec
       ? `Par ${dailyLevel.par} · ${"★".repeat(rec.stars)} · ${formatTime(rec.timeMs)}`
       : `Par ${dailyLevel.par} · Wormhole Sector`;
-    els.dailyStreakMeta.textContent = `Streak ${curStreak}d · Best ${store.bestStreak}d`;
+    els.dailyStreakMeta.textContent = `Streak ${curStreak}d · Best ${myStats.bestStreak}d`;
 
     if (rec) {
       els.dailyStatus.textContent = "Cleared ✓";
@@ -591,11 +704,9 @@
   function renderSectorPanel(scrollActive = false) {
     renderDailyCard();
 
-    const bestStars = loadBestStars();
-    const bestTimes = loadBestTimes();
     let totalStars = 0;
     for (const lvl of LEVELS) {
-      totalStars += bestStars[lvl.number] || 0;
+      totalStars += myStats.sectorStars[String(lvl.number)] || 0;
     }
     els.campaignScore.textContent = `★ ${totalStars} / ${LEVELS.length * 3}`;
 
@@ -618,7 +729,7 @@
     const slice = LEVELS.slice(zone.start, zone.end);
     let zoneStarSum = 0;
     for (const lvl of slice) {
-      zoneStarSum += bestStars[lvl.number] || 0;
+      zoneStarSum += myStats.sectorStars[String(lvl.number)] || 0;
     }
     els.zoneLabel.textContent = zone.name;
     els.zoneStars.textContent = `★ ${zoneStarSum} / ${slice.length * 3}`;
@@ -628,8 +739,8 @@
 
     slice.forEach((lvl) => {
       const idx = lvl.number - 1;
-      const earned = bestStars[lvl.number] || 0;
-      const bestMs = bestTimes[lvl.number];
+      const earned = myStats.sectorStars[String(lvl.number)] || 0;
+      const bestMs = myStats.sectorTimes[String(lvl.number)];
       const row = document.createElement("button");
       row.type = "button";
       row.className = "sector-row";
@@ -649,7 +760,7 @@
 
       row.innerHTML = `
         <span class="sector-num">#${numStr}</span>
-        <span class="sector-row-name">${lvl.name}</span>
+        <span class="sector-row-name">${escapeHtml(lvl.name)}</span>
         <span class="sector-row-right">${whHtml}${rightStat}</span>
       `;
       row.addEventListener("click", () => initCampaignLevel(idx));
@@ -668,10 +779,10 @@
 
   function updateBestTimeDisplay() {
     if (isDailyMode) {
-      const rec = loadDailyStore().records[todayStr];
+      const rec = myStats.dailyRecords[todayStr];
       els.metricBestTime.textContent = rec ? formatTime(rec.timeMs) : "--";
     } else {
-      const bestMs = loadBestTimes()[state.lvl.number];
+      const bestMs = myStats.sectorTimes[String(state.lvl.number)];
       els.metricBestTime.textContent = bestMs != null ? formatTime(bestMs) : "--";
     }
   }
@@ -750,6 +861,145 @@
     }
   }
 
+  // Stats & Global Players modal rendering
+  function renderStatsModal() {
+    const clearedKeys = Object.keys(myStats.sectorStars);
+    const timeValues = Object.values(myStats.sectorTimes).filter((t) => t > 0);
+    const fastestMs = timeValues.length > 0 ? Math.min(...timeValues) : 0;
+
+    els.kpiMyRuns.textContent = String(myStats.totalRuns);
+    els.kpiMyClears.textContent = `${clearedKeys.length} / ${LEVELS.length}`;
+    els.kpiMyCrashes.textContent = String(myStats.totalCrashes);
+    els.kpiMyWinRate.textContent =
+      myStats.totalRuns > 0
+        ? `${Math.round((myStats.totalClears / myStats.totalRuns) * 100)}%`
+        : "--";
+    if (myStats.totalClears > 0) {
+      const diff = (myStats.totalMovesOnClears - myStats.totalParOnClears) / myStats.totalClears;
+      els.kpiMyAvgPar.textContent = diff <= 0.05 ? "Par" : `+${diff.toFixed(1)}`;
+    } else {
+      els.kpiMyAvgPar.textContent = "--";
+    }
+    els.kpiMyFastest.textContent = formatTime(fastestMs);
+
+    if (currentUser) {
+      els.statsAccountLine.textContent = `Signed in as ${currentUser.displayName || "Pilot"} — stats synced live.`;
+      els.personalSyncText.textContent = `Signed in as ${currentUser.displayName || "Pilot"}. Your stars, best times, and runs are synced.`;
+      els.btnSyncSignIn.textContent = "Sign Out";
+      els.globalSignedOut.classList.add("hidden");
+      els.globalSignedIn.classList.remove("hidden");
+    } else {
+      els.statsAccountLine.textContent = "Sign in with Google to save your progress and view live global player stats.";
+      els.personalSyncText.textContent = "Sign in with Google to save your progress and appear on the global pilot roster.";
+      els.btnSyncSignIn.textContent = "Sign in with Google";
+      els.globalSignedOut.classList.remove("hidden");
+      els.globalSignedIn.classList.add("hidden");
+    }
+
+    // Personal top fastest cleared sectors
+    const personalRows = Object.entries(myStats.sectorTimes)
+      .map(([num, ms]) => ({
+        num: Number(num),
+        ms: Number(ms),
+        stars: myStats.sectorStars[num] || 1,
+        lvl: LEVELS[Number(num) - 1],
+      }))
+      .filter((x) => x.lvl && x.ms > 0)
+      .sort((a, b) => a.ms - b.ms)
+      .slice(0, 10);
+
+    if (personalRows.length === 0) {
+      els.personalBestList.innerHTML = `<div class="record-empty">Clear any sector to record your personal speedrun times here.</div>`;
+    } else {
+      els.personalBestList.innerHTML = personalRows
+        .map(
+          (r, i) => `
+          <div class="record-row">
+            <span class="record-rank">#${i + 1}</span>
+            <div class="record-main">
+              <div class="record-name">Sector ${r.num}: ${escapeHtml(r.lvl.name)}</div>
+              <div class="record-sub">Par ${r.lvl.par}</div>
+            </div>
+            <div class="record-right">
+              <span class="row-stars">${"★".repeat(r.stars)}</span> &middot; <span class="row-time">${formatTime(r.ms)}</span>
+            </div>
+          </div>`
+        )
+        .join("");
+    }
+
+    // Global Players KPIs & roster
+    const totalPlayers = globalPlayers.length;
+    const totalGlobalRuns = globalPlayers.reduce((s, p) => s + (Number(p.totalRuns) || 0), 0);
+    const totalGlobalClears = globalPlayers.reduce((s, p) => s + (Number(p.totalClears) || 0), 0);
+    els.kpiGlobalPlayers.textContent = String(totalPlayers);
+    els.kpiGlobalRuns.textContent = String(totalGlobalRuns);
+    els.kpiGlobalClears.textContent = String(totalGlobalClears);
+
+    if (globalPlayers.length === 0) {
+      els.globalPlayersList.innerHTML = `<div class="record-empty">No pilots recorded yet—clear a sector to claim #1!</div>`;
+    } else {
+      els.globalPlayersList.innerHTML = globalPlayers
+        .slice(0, 25)
+        .map((p, idx) => {
+          const isMe = currentUser && p.ownerId === currentUser.uid;
+          const label = isMe ? `${p.displayName} (You)` : p.displayName;
+          return `
+            <div class="record-row">
+              <span class="record-rank">#${idx + 1}</span>
+              <div class="record-main">
+                <div class="record-name">${escapeHtml(label)}</div>
+                <div class="record-sub">${p.sectorsCleared || 0}/100 sectors &middot; ${p.totalRuns || 0} runs &middot; Best streak ${p.bestStreak || 0}d</div>
+              </div>
+              <div class="record-right">
+                <span class="row-stars">★ ${p.totalStars || 0}</span>${p.fastestClearMs ? ` &middot; <span class="row-time">${formatTime(p.fastestClearMs)}</span>` : ""}
+              </div>
+            </div>`;
+        })
+        .join("");
+    }
+
+    if (globalRuns.length === 0) {
+      els.globalRunsList.innerHTML = `<div class="record-empty">No completed runs logged yet.</div>`;
+    } else {
+      els.globalRunsList.innerHTML = globalRuns
+        .slice(0, 20)
+        .map((run, idx) => {
+          const tag = run.mode === "daily" ? "Daily" : `S${run.sectorNumber}`;
+          return `
+            <div class="record-row">
+              <span class="record-rank">${tag}</span>
+              <div class="record-main">
+                <div class="record-name">${escapeHtml(run.playerName)} &mdash; ${escapeHtml(run.sectorName)}</div>
+                <div class="record-sub">${run.moves} moves (Par ${run.par}) &middot; ${formatRelativeTime(run.createdAt)}</div>
+              </div>
+              <div class="record-right">
+                <span class="row-stars">${"★".repeat(run.stars || 1)}</span> &middot; <span class="row-time">${formatTime(run.timeMs)}</span>
+              </div>
+            </div>`;
+        })
+        .join("");
+    }
+  }
+
+  function switchStatsTab(tab) {
+    const isPersonal = tab === "personal";
+    els.tabPersonal.setAttribute("aria-selected", String(isPersonal));
+    els.tabGlobal.setAttribute("aria-selected", String(!isPersonal));
+    els.panePersonal.classList.toggle("hidden", !isPersonal);
+    els.paneGlobal.classList.toggle("hidden", isPersonal);
+  }
+
+  function openStatsModal(tab = "personal") {
+    switchStatsTab(tab);
+    renderStatsModal();
+    els.statsModal.classList.remove("hidden");
+  }
+
+  function closeStatsModal() {
+    els.statsModal.classList.add("hidden");
+  }
+
   function initCampaignLevel(idx) {
     if (idx < 0 || idx >= LEVELS.length) return;
     stopGhost();
@@ -759,6 +1009,7 @@
     currentIdx = idx;
     activeZone = Math.min(ZONES.length - 1, Math.floor(idx / 20));
     state = parseLevel(LEVELS[idx]);
+    els.btnSaveScore.classList.add("hidden");
     setStatus("Fire thrusters with WASD, Arrow keys, or swipe. Timer starts on first move!");
     renderSectorPanel(true);
     renderBoard();
@@ -773,6 +1024,7 @@
     animating = false;
     isDailyMode = true;
     state = parseLevel(dailyLevel);
+    els.btnSaveScore.classList.add("hidden");
     setStatus(`Daily Challenge (${todayStr}) — Par ${dailyLevel.par}. Solve to grow your streak!`);
     renderSectorPanel(false);
     renderBoard();
@@ -846,10 +1098,12 @@
 
       if (res.status === "crashed") {
         stopTimer();
+        myStats.totalCrashes += 1;
         playSound("crash");
         renderBoard();
         triggerPlasmaShake(cur[0], cur[1]);
         setStatus("Zapped by a plasma vent! Press U to undo or R to restart.", "crashed");
+        syncStatsIfSignedIn(null);
         return;
       }
 
@@ -857,26 +1111,68 @@
         stopTimer();
         const finalMs = Math.max(10, Math.round(elapsedMs));
         const stars = computeStars(state.moves, state.lvl.par);
+        myStats.totalClears += 1;
+        myStats.totalMovesOnClears += state.moves;
+        myStats.totalParOnClears += state.lvl.par;
         playSound("win");
         renderBoard();
         spawnRadialBurst(cur[0], cur[1], "#31c48d", 24, 42);
 
+        let isNewPb = false;
+        const completedRun = {
+          mode: isDailyMode ? "daily" : "campaign",
+          sectorNumber: isDailyMode ? 0 : state.lvl.number,
+          sectorName: state.lvl.name,
+          moves: state.moves,
+          par: state.lvl.par,
+          stars,
+          timeMs: finalMs,
+        };
+
         if (isDailyMode) {
-          const { store, isNewPb } = saveDailyWin(todayStr, state.moves, stars, finalMs);
+          const streakObj = {
+            streak: myStats.currentStreak,
+            bestStreak: myStats.bestStreak,
+            lastCompletedDate: myStats.lastCompletedDaily || null,
+          };
+          const updated = Daily ? Daily.recordDailyCompletion(streakObj, todayStr) : streakObj;
+          myStats.currentStreak = updated.streak;
+          myStats.bestStreak = updated.bestStreak;
+          myStats.lastCompletedDaily = updated.lastCompletedDate || todayStr;
+          const prevRec = myStats.dailyRecords[todayStr];
+          isNewPb = !prevRec || finalMs < prevRec.timeMs;
+          myStats.dailyRecords[todayStr] = {
+            moves: prevRec ? Math.min(prevRec.moves, state.moves) : state.moves,
+            stars: prevRec ? Math.max(prevRec.stars, stars) : stars,
+            timeMs: prevRec ? Math.min(prevRec.timeMs, finalMs) : finalMs,
+          };
           const pbTag = isNewPb ? " · NEW PB!" : "";
           setStatus(
-            `Daily cleared in ${state.moves} moves (${formatTime(finalMs)})${pbTag} · ${"★".repeat(stars)} · Streak ${store.streak}d!`,
+            `Daily cleared in ${state.moves} moves (${formatTime(finalMs)})${pbTag} · ${"★".repeat(stars)} · Streak ${myStats.currentStreak}d!`,
             "won"
           );
         } else {
-          saveBestStars(state.lvl.number, stars);
-          const isNewPb = saveBestTime(state.lvl.number, finalMs);
+          const key = String(state.lvl.number);
+          myStats.sectorStars[key] = Math.max(myStats.sectorStars[key] || 0, stars);
+          const prevMs = myStats.sectorTimes[key];
+          if (prevMs == null || finalMs < prevMs) {
+            myStats.sectorTimes[key] = finalMs;
+            isNewPb = true;
+          }
           const pbTag = isNewPb ? " · NEW PB!" : "";
           const suffix = currentIdx === LEVELS.length - 1 ? " All 100 sectors conquered!" : "";
           setStatus(
             `Docked in ${state.moves} moves (${formatTime(finalMs)})${pbTag} · ${"★".repeat(stars)}${"☆".repeat(3 - stars)}${suffix}`,
             "won"
           );
+        }
+
+        if (currentUser) {
+          els.btnSaveScore.classList.add("hidden");
+          syncStatsIfSignedIn(completedRun);
+        } else if (Cloud) {
+          pendingUnsavedRun = completedRun;
+          els.btnSaveScore.classList.remove("hidden");
         }
 
         renderSectorPanel(false);
@@ -909,6 +1205,10 @@
   function undoMove() {
     stopGhost();
     if (animating) return;
+    if (state.status === "won") {
+      setStatus("Sector already cleared! Press R to replay for a faster time.");
+      return;
+    }
     if (state.history.length === 0) {
       setStatus("Nothing to undo.");
       return;
@@ -1024,10 +1324,94 @@
     ghostTimer = setTimeout(playNextMove, 300);
   }
 
+  // Wire Firebase Auth state listener (gates all Firestore reads strictly inside onAuthStateChanged)
+  if (Cloud) {
+    Cloud.onAuthChange(async (user) => {
+      if (unsubGlobal) {
+        unsubGlobal();
+        unsubGlobal = null;
+      }
+      currentUser = user;
+      clearAuthNotice();
+
+      if (!user) {
+        globalPlayers = [];
+        globalRuns = [];
+        els.btnAuth.textContent = "Sign in with Google";
+        renderSectorPanel(false);
+        renderBoard();
+        renderStatsModal();
+        return;
+      }
+
+      els.btnAuth.textContent = `${(user.displayName || "Pilot").split(" ")[0]} · Sign Out`;
+      try {
+        const profile = await Cloud.fetchMyProfile(user.uid);
+        if (profile) {
+          mergeCloudProfile(profile);
+        }
+        await Cloud.savePlayerProfile(myStats);
+      } catch (err) {
+        console.error("Profile load/sync error:", err);
+      }
+
+      unsubGlobal = Cloud.subscribeGlobalTelemetry({
+        onPlayers(players) {
+          globalPlayers = players;
+          if (!els.statsModal.classList.contains("hidden")) {
+            renderStatsModal();
+          }
+        },
+        onRuns(runs) {
+          globalRuns = runs;
+          if (!els.statsModal.classList.contains("hidden")) {
+            renderStatsModal();
+          }
+        },
+        onError(err) {
+          showAuthNotice(err instanceof Error ? err.message : "Could not load live stats.");
+        },
+      });
+
+      renderSectorPanel(false);
+      renderBoard();
+      renderStatsModal();
+    });
+  } else {
+    els.btnAuth.classList.add("hidden");
+  }
+
   // Event bindings
   document.querySelectorAll(".dpad-btn").forEach((btn) => {
     btn.addEventListener("click", () => executeMove(btn.dataset.dir));
   });
+
+  els.btnStats.addEventListener("click", () => openStatsModal("personal"));
+  els.btnCloseStats.addEventListener("click", closeStatsModal);
+  els.statsModal.addEventListener("click", (e) => {
+    if (e.target === els.statsModal) closeStatsModal();
+  });
+  els.tabPersonal.addEventListener("click", () => switchStatsTab("personal"));
+  els.tabGlobal.addEventListener("click", () => switchStatsTab("global"));
+
+  els.btnAuth.addEventListener("click", async () => {
+    if (!Cloud) return;
+    if (currentUser) {
+      await Cloud.signOutPlayer();
+    } else {
+      await triggerGoogleSignInAndSync();
+    }
+  });
+  els.btnSyncSignIn.addEventListener("click", async () => {
+    if (!Cloud) return;
+    if (currentUser) {
+      await Cloud.signOutPlayer();
+    } else {
+      await triggerGoogleSignInAndSync();
+    }
+  });
+  els.btnGlobalSignIn.addEventListener("click", triggerGoogleSignInAndSync);
+  els.btnSaveScore.addEventListener("click", triggerGoogleSignInAndSync);
 
   els.btnDaily.addEventListener("click", () => initDailyChallenge());
   els.btnUndo.addEventListener("click", undoMove);
@@ -1061,6 +1445,10 @@
   });
 
   window.addEventListener("keydown", (e) => {
+    if (!els.statsModal.classList.contains("hidden")) {
+      if (e.key === "Escape") closeStatsModal();
+      return;
+    }
     if (document.activeElement === els.jumpInput) return;
     const keyMap = {
       ArrowUp: "UP",
