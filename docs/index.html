@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Antigravity Drift — 100-Sector Zero-Gravity Puzzle Game</title>
+  <title>Antigravity Drift — 100-Sector Zero-Gravity Puzzle &amp; Daily Challenge</title>
   <meta
     name="description"
-    content="Play Antigravity Drift in your browser: a 100-sector zero-gravity grid puzzle game with hull rebounds, magnetic clamps, quantum wormholes, plasma hazards, and a built-in BFS nav solver."
+    content="Play Antigravity Drift in your browser: 100 zero-gravity orbital sectors, a procedural Daily Challenge with streak tracking, speedrun timers, Ghost Replay of optimal Par paths, and thruster particle FX."
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -14,16 +14,17 @@
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@400;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css?v=0.4.0" />
+  <link rel="stylesheet" href="./styles.css?v=0.5.0" />
 </head>
 <body>
   <main class="app-shell">
     <header class="topbar">
       <div class="brand">
         <h1>Antigravity Drift</h1>
-        <p>100 zero-gravity orbital sectors &mdash; glide through hull rebounds, magnetic clamps, and quantum wormholes.</p>
+        <p>100 zero-gravity orbital sectors &amp; Daily Challenge &mdash; beat Par and set your speedrun record.</p>
       </div>
       <div class="topbar-meta">
+        <span id="streakBadge" class="streak-badge" aria-label="Daily Challenge streak">Streak: 0d</span>
         <span id="campaignScore" class="campaign-score" aria-label="Campaign stars earned">★ 0 / 300</span>
         <button id="btnSound" type="button" class="icon-btn" aria-pressed="true">Sound: ON</button>
       </div>
@@ -31,7 +32,7 @@
 
     <section class="workspace" aria-label="Game arena and sector selector">
       <div class="play-column">
-        <div class="board-panel">
+        <div id="boardPanel" class="board-panel">
           <div class="hud-row">
             <div>
               <h2 id="sectorHeading" class="sector-heading">Sector 1/100: Docking Bay Alpha</h2>
@@ -40,12 +41,17 @@
             <div class="hud-metrics">
               <span><span class="metric-label">MOVES</span><span id="metricMoves" class="metric-value">0 / Par 4</span></span>
               <span><span class="metric-label">CORES</span><span id="metricCores" class="metric-value cores">0 / 2</span></span>
+              <span><span class="metric-label">TIME</span><span id="metricTimer" class="metric-value timer-live">0.00s</span></span>
+              <span><span class="metric-label">BEST</span><span id="metricBestTime" class="metric-value best-time">--</span></span>
               <span><span class="metric-label">AIRLOCK</span><span id="metricAirlock" class="metric-value">LOCKED</span></span>
             </div>
           </div>
 
           <div id="boardStage" class="board-stage">
-            <div id="boardGrid" class="board-grid" role="grid" aria-label="Zero-gravity sector board"></div>
+            <div id="boardWrap" class="board-wrap">
+              <div id="boardGrid" class="board-grid" role="grid" aria-label="Zero-gravity sector board"></div>
+              <canvas id="fxCanvas" class="fx-canvas" aria-hidden="true"></canvas>
+            </div>
           </div>
 
           <div class="status-bar" aria-live="polite">
@@ -71,7 +77,7 @@
             <h3 class="panel-title">Nav Computer</h3>
             <div class="action-grid">
               <button id="btnHint" type="button" class="action-btn primary">Hint (H)</button>
-              <button id="btnDemo" type="button" class="action-btn">Auto Demo</button>
+              <button id="btnGhost" type="button" class="action-btn">Ghost Replay (G)</button>
               <button id="btnUndo" type="button" class="action-btn">Undo (U)</button>
               <button id="btnRestart" type="button" class="action-btn">Restart (R)</button>
             </div>
@@ -108,12 +114,28 @@
                 <span class="legend-swatch" style="background: var(--bg-hull);"></span>
                 Hull Wall
               </li>
+              <li class="legend-item">
+                <span class="legend-swatch" style="background: var(--bot-cyan-dim); color: var(--bot-cyan);">◌</span>
+                Ghost Par
+              </li>
             </ul>
           </div>
         </div>
       </div>
 
-      <aside class="sectors-panel" aria-label="Sector selector (1 to 100)">
+      <aside class="sectors-panel" aria-label="Daily Challenge and Sector selector (1 to 100)">
+        <button id="btnDaily" type="button" class="daily-card" aria-pressed="false">
+          <div class="daily-card-top">
+            <span>Daily Challenge</span>
+            <span id="dailyStatus" class="daily-status">Ready</span>
+          </div>
+          <div id="dailyTitle" class="daily-card-title">Loading today's sector&hellip;</div>
+          <div class="daily-card-meta">
+            <span id="dailyPar">Par --</span>
+            <span id="dailyStreakMeta">Streak 0d · Best 0d</span>
+          </div>
+        </button>
+
         <div class="sectors-header">
           <h3 class="panel-title">Sectors (1–100)</h3>
           <div class="sector-nav-controls">
@@ -143,14 +165,15 @@
     </section>
 
     <footer class="footer">
-      <span>Keyboard: WASD / Arrows &middot; H Hint &middot; U Undo &middot; R Restart &middot; Swipe supported</span>
+      <span>Keyboard: WASD / Arrows &middot; H Hint &middot; G Ghost Replay &middot; U Undo &middot; R Restart &middot; Swipe supported</span>
       <a href="https://github.com/ratnakumar-jv/antigravity-drift" target="_blank" rel="noopener noreferrer">
         View Python Source on GitHub &rarr;
       </a>
     </footer>
   </main>
 
-  <script src="./levels.js?v=0.4.0"></script>
-  <script src="./game.js?v=0.4.0"></script>
+  <script src="./levels.js?v=0.5.0"></script>
+  <script src="./daily.js?v=0.5.0"></script>
+  <script src="./game.js?v=0.5.0"></script>
 </body>
 </html>

@@ -2,6 +2,7 @@
   "use strict";
 
   const LEVELS = window.ANTIGRAVITY_LEVELS || [];
+  const Daily = window.AntigravityDaily;
 
   const ZONES = [
     { id: 0, range: "1–20", name: "Zone I · Orbital Dockyard", start: 0, end: 20 },
@@ -18,17 +19,47 @@
     RIGHT: { dr: 0, dc: 1, label: "RIGHT", key: "D" },
   };
 
-  const STORAGE_KEY = "antigravity_drift_stars_v1";
+  const STARS_KEY = "antigravity_drift_stars_v1";
+  const TIMES_KEY = "antigravity_drift_times_v1";
+  const DAILY_KEY = "antigravity_drift_daily_v1";
 
   let currentIdx = 0;
   let activeZone = 0;
+  let isDailyMode = false;
+  let dailyLevel = null;
+  let todayStr = Daily ? Daily.getLocalDateStr() : "2026-12-17";
+
   let state = null;
   let animating = false;
-  let demoTimer = null;
   let soundEnabled = true;
   let audioCtx = null;
 
+  // Speedrun timer state
+  let timerStartMs = null;
+  let elapsedMs = 0;
+  let timerInterval = null;
+
+  // Ghost Replay overlay state
+  let ghostActive = false;
+  let ghostTimer = null;
+  let ghostPos = null;
+  let ghostTrail = new Set();
+
+  // Particle & shockwave FX engine
+  const particles = [];
+  const rings = [];
+  let fxFrameId = null;
+
   const els = {
+    boardPanel: document.getElementById("boardPanel"),
+    boardWrap: document.getElementById("boardWrap"),
+    fxCanvas: document.getElementById("fxCanvas"),
+    streakBadge: document.getElementById("streakBadge"),
+    btnDaily: document.getElementById("btnDaily"),
+    dailyStatus: document.getElementById("dailyStatus"),
+    dailyTitle: document.getElementById("dailyTitle"),
+    dailyPar: document.getElementById("dailyPar"),
+    dailyStreakMeta: document.getElementById("dailyStreakMeta"),
     zoneTabs: document.getElementById("zoneTabs"),
     zoneLabel: document.getElementById("zoneLabel"),
     zoneStars: document.getElementById("zoneStars"),
@@ -40,6 +71,8 @@
     sectorSubtitle: document.getElementById("sectorSubtitle"),
     metricMoves: document.getElementById("metricMoves"),
     metricCores: document.getElementById("metricCores"),
+    metricTimer: document.getElementById("metricTimer"),
+    metricBestTime: document.getElementById("metricBestTime"),
     metricAirlock: document.getElementById("metricAirlock"),
     campaignScore: document.getElementById("campaignScore"),
     boardGrid: document.getElementById("boardGrid"),
@@ -47,9 +80,9 @@
     statusText: document.getElementById("statusText"),
     btnNext: document.getElementById("btnNext"),
     btnHint: document.getElementById("btnHint"),
+    btnGhost: document.getElementById("btnGhost"),
     btnUndo: document.getElementById("btnUndo"),
     btnRestart: document.getElementById("btnRestart"),
-    btnDemo: document.getElementById("btnDemo"),
     btnSound: document.getElementById("btnSound"),
   };
 
@@ -57,26 +90,92 @@
     return `${r},${c}`;
   }
 
-  function loadBestStars() {
+  function formatTime(ms) {
+    if (ms == null || Number.isNaN(ms)) return "--";
+    const sec = ms / 1000;
+    if (sec < 60) return `${sec.toFixed(2)}s`;
+    const mins = Math.floor(sec / 60);
+    const rem = (sec - mins * 60).toFixed(2).padStart(5, "0");
+    return `${mins}:${rem}`;
+  }
+
+  // Storage helpers
+  function readJson(key, fallback) {
     try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      return JSON.parse(localStorage.getItem(key) || "null") || fallback;
     } catch {
-      return {};
+      return fallback;
     }
+  }
+
+  function writeJson(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch {
+      // Ignore storage failures in restricted contexts.
+    }
+  }
+
+  function loadBestStars() {
+    return readJson(STARS_KEY, {});
   }
 
   function saveBestStars(levelNumber, stars) {
     const map = loadBestStars();
     if (!map[levelNumber] || stars > map[levelNumber]) {
       map[levelNumber] = stars;
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
-      } catch {
-        // Ignore storage errors in private browsing modes.
-      }
+      writeJson(STARS_KEY, map);
     }
   }
 
+  function loadBestTimes() {
+    return readJson(TIMES_KEY, {});
+  }
+
+  function saveBestTime(levelNumber, ms) {
+    const map = loadBestTimes();
+    const prev = map[levelNumber];
+    if (prev == null || ms < prev) {
+      map[levelNumber] = ms;
+      writeJson(TIMES_KEY, map);
+      return true;
+    }
+    return false;
+  }
+
+  function loadDailyStore() {
+    return readJson(DAILY_KEY, {
+      streak: 0,
+      bestStreak: 0,
+      lastCompletedDate: null,
+      records: {},
+    });
+  }
+
+  function saveDailyWin(dateStr, moves, stars, ms) {
+    const store = loadDailyStore();
+    const updated = Daily ? Daily.recordDailyCompletion(store, dateStr) : store;
+    const prevRec = store.records[dateStr];
+    let isNewPb = false;
+    if (!prevRec || ms < prevRec.timeMs) {
+      isNewPb = true;
+    }
+    const nextRec = {
+      moves: prevRec ? Math.min(prevRec.moves, moves) : moves,
+      stars: prevRec ? Math.max(prevRec.stars, stars) : stars,
+      timeMs: prevRec ? Math.min(prevRec.timeMs, ms) : ms,
+    };
+    const nextStore = {
+      streak: updated.streak,
+      bestStreak: updated.bestStreak,
+      lastCompletedDate: updated.lastCompletedDate,
+      records: { ...store.records, [dateStr]: nextRec },
+    };
+    writeJson(DAILY_KEY, nextStore);
+    return { store: nextStore, isNewPb };
+  }
+
+  // Audio synth
   function playTone(freq, duration, type = "sine", gainVal = 0.06) {
     if (!soundEnabled) return;
     try {
@@ -99,7 +198,7 @@
       osc.start();
       osc.stop(audioCtx.currentTime + duration);
     } catch {
-      // Audio playback is optional.
+      // Optional audio.
     }
   }
 
@@ -123,14 +222,212 @@
     }
   }
 
-  function stopDemo() {
-    if (demoTimer !== null) {
-      clearTimeout(demoTimer);
-      demoTimer = null;
-      els.btnDemo.textContent = "Auto Demo";
+  // Particle & shockwave canvas FX
+  function syncFxCanvasSize() {
+    const rect = els.boardGrid.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.round(rect.width * dpr);
+    const h = Math.round(rect.height * dpr);
+    if (els.fxCanvas.width !== w || els.fxCanvas.height !== h) {
+      els.fxCanvas.width = w;
+      els.fxCanvas.height = h;
     }
   }
 
+  function getCellCenter(r, c) {
+    const idx = r * state.cols + c;
+    const cellEl = els.boardGrid.children[idx];
+    if (!cellEl) return null;
+    const gridRect = els.boardGrid.getBoundingClientRect();
+    const cellRect = cellEl.getBoundingClientRect();
+    return {
+      x: cellRect.left - gridRect.left + cellRect.width / 2,
+      y: cellRect.top - gridRect.top + cellRect.height / 2,
+      size: cellRect.width,
+    };
+  }
+
+  function ensureFxLoop() {
+    if (fxFrameId !== null) return;
+    syncFxCanvasSize();
+    const ctx = els.fxCanvas.getContext("2d");
+    if (!ctx) return;
+
+    function tick() {
+      syncFxCanvasSize();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, els.fxCanvas.width / dpr, els.fxCanvas.height / dpr);
+
+      for (let i = rings.length - 1; i >= 0; i--) {
+        const ring = rings[i];
+        ring.age += 1;
+        const t = ring.age / ring.maxAge;
+        if (t >= 1) {
+          rings.splice(i, 1);
+          continue;
+        }
+        const radius = ring.startR + (ring.endR - ring.startR) * (1 - Math.pow(1 - t, 3));
+        ctx.save();
+        ctx.globalAlpha = (1 - t) * 0.9;
+        ctx.strokeStyle = ring.color;
+        ctx.lineWidth = ring.lineWidth * (1 - t * 0.5);
+        ctx.beginPath();
+        ctx.arc(ring.x, ring.y, radius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.age += 1;
+        if (p.age >= p.maxAge) {
+          particles.splice(i, 1);
+          continue;
+        }
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= p.drag;
+        p.vy *= p.drag;
+        const alpha = 1 - p.age / p.maxAge;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = p.glow;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * (0.4 + 0.6 * alpha), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      if (particles.length > 0 || rings.length > 0) {
+        fxFrameId = requestAnimationFrame(tick);
+      } else {
+        ctx.clearRect(0, 0, els.fxCanvas.width / dpr, els.fxCanvas.height / dpr);
+        fxFrameId = null;
+      }
+    }
+
+    fxFrameId = requestAnimationFrame(tick);
+  }
+
+  function spawnThrusterParticles(r, c, dr, dc, isGhost = false) {
+    const pt = getCellCenter(r, c);
+    if (!pt) return;
+    const count = isGhost ? 3 : 6;
+    const color = isGhost ? "rgba(125, 226, 255, 0.7)" : "#38d9f5";
+    for (let i = 0; i < count; i++) {
+      const spread = (Math.random() - 0.5) * 1.9;
+      const speed = 1.1 + Math.random() * 1.9;
+      particles.push({
+        x: pt.x + (Math.random() - 0.5) * 6,
+        y: pt.y + (Math.random() - 0.5) * 6,
+        vx: -dc * speed + (dc === 0 ? spread : (Math.random() - 0.5) * 0.8),
+        vy: -dr * speed + (dr === 0 ? spread : (Math.random() - 0.5) * 0.8),
+        size: isGhost ? 2.2 : 2.6 + Math.random() * 1.5,
+        color,
+        glow: isGhost ? 6 : 10,
+        drag: 0.92,
+        age: 0,
+        maxAge: 18 + Math.floor(Math.random() * 10),
+      });
+    }
+    ensureFxLoop();
+  }
+
+  function spawnRadialBurst(r, c, color, count, maxRadius) {
+    const pt = getCellCenter(r, c);
+    if (!pt) return;
+    rings.push({
+      x: pt.x,
+      y: pt.y,
+      startR: 4,
+      endR: maxRadius,
+      color,
+      lineWidth: 3,
+      age: 0,
+      maxAge: 24,
+    });
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+      const speed = 1.6 + Math.random() * 3.1;
+      particles.push({
+        x: pt.x,
+        y: pt.y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        size: 2.5 + Math.random() * 2.2,
+        color,
+        glow: 14,
+        drag: 0.91,
+        age: 0,
+        maxAge: 24 + Math.floor(Math.random() * 12),
+      });
+    }
+    ensureFxLoop();
+  }
+
+  function triggerPlasmaShake(r, c) {
+    els.boardPanel.classList.remove("screen-shake");
+    els.boardWrap.classList.remove("plasma-flash");
+    void els.boardPanel.offsetWidth;
+    els.boardPanel.classList.add("screen-shake");
+    els.boardWrap.classList.add("plasma-flash");
+    spawnRadialBurst(r, c, "#f4475b", 22, 36);
+  }
+
+  // Speedrun timer helpers
+  function resetTimer() {
+    stopTimer();
+    timerStartMs = null;
+    elapsedMs = 0;
+    els.metricTimer.textContent = "0.00s";
+  }
+
+  function startTimerIfNeeded() {
+    if (timerStartMs !== null) return;
+    timerStartMs = performance.now() - elapsedMs;
+    timerInterval = setInterval(() => {
+      if (timerStartMs === null) return;
+      elapsedMs = performance.now() - timerStartMs;
+      els.metricTimer.textContent = formatTime(elapsedMs);
+    }, 45);
+  }
+
+  function stopTimer() {
+    if (timerInterval !== null) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+    if (timerStartMs !== null) {
+      elapsedMs = performance.now() - timerStartMs;
+      timerStartMs = null;
+      els.metricTimer.textContent = formatTime(elapsedMs);
+    }
+  }
+
+  // Ghost Replay helpers
+  function stopGhost(clearMsg = false) {
+    if (ghostTimer !== null) {
+      clearTimeout(ghostTimer);
+      ghostTimer = null;
+    }
+    if (ghostActive) {
+      ghostActive = false;
+      ghostPos = null;
+      ghostTrail = new Set();
+      els.btnGhost.textContent = "Ghost Replay (G)";
+      els.btnGhost.classList.remove("ghost-active");
+      renderBoard();
+      if (clearMsg) {
+        setStatus("Ghost Replay stopped. Your turn!");
+      }
+    }
+  }
+
+  // Game physics & BFS solver
   function parseLevel(lvl) {
     const rows = lvl.grid.length;
     const cols = lvl.grid[0].length;
@@ -231,11 +528,10 @@
     return { pos: [r, c], collected: curCol, newlyCollected, status, warped, path };
   }
 
-  function solveBFS() {
-    if (state.status !== "playing") return null;
+  function solveBFS(fromPos = state.pos, fromCollected = state.collected) {
     const encode = (p, col) => `${p[0]},${p[1]}|${[...col].sort().join(";")}`;
-    const queue = [{ pos: state.pos, col: state.collected, path: [] }];
-    const visited = new Set([encode(state.pos, state.collected)]);
+    const queue = [{ pos: fromPos, col: fromCollected, path: [] }];
+    const visited = new Set([encode(fromPos, fromCollected)]);
 
     while (queue.length > 0) {
       const cur = queue.shift();
@@ -269,15 +565,40 @@
     return lvl.grid.some((row) => row.includes("O"));
   }
 
+  function renderDailyCard() {
+    if (!dailyLevel) return;
+    const store = loadDailyStore();
+    const curStreak = Daily ? Daily.effectiveStreak(store, todayStr) : 0;
+    const rec = store.records[todayStr];
+
+    els.streakBadge.textContent = `Streak: ${curStreak}d`;
+    els.dailyTitle.textContent = dailyLevel.name;
+    els.dailyPar.textContent = rec
+      ? `Par ${dailyLevel.par} · ${"★".repeat(rec.stars)} · ${formatTime(rec.timeMs)}`
+      : `Par ${dailyLevel.par} · Wormhole Sector`;
+    els.dailyStreakMeta.textContent = `Streak ${curStreak}d · Best ${store.bestStreak}d`;
+
+    if (rec) {
+      els.dailyStatus.textContent = "Cleared ✓";
+      els.dailyStatus.className = "daily-status done";
+    } else {
+      els.dailyStatus.textContent = "Play Today";
+      els.dailyStatus.className = "daily-status";
+    }
+    els.btnDaily.setAttribute("aria-pressed", String(isDailyMode));
+  }
+
   function renderSectorPanel(scrollActive = false) {
-    const best = loadBestStars();
+    renderDailyCard();
+
+    const bestStars = loadBestStars();
+    const bestTimes = loadBestTimes();
     let totalStars = 0;
     for (const lvl of LEVELS) {
-      totalStars += best[lvl.number] || 0;
+      totalStars += bestStars[lvl.number] || 0;
     }
     els.campaignScore.textContent = `★ ${totalStars} / ${LEVELS.length * 3}`;
 
-    // Render 5 zone tabs
     els.zoneTabs.innerHTML = "";
     ZONES.forEach((zone) => {
       const btn = document.createElement("button");
@@ -297,7 +618,7 @@
     const slice = LEVELS.slice(zone.start, zone.end);
     let zoneStarSum = 0;
     for (const lvl of slice) {
-      zoneStarSum += best[lvl.number] || 0;
+      zoneStarSum += bestStars[lvl.number] || 0;
     }
     els.zoneLabel.textContent = zone.name;
     els.zoneStars.textContent = `★ ${zoneStarSum} / ${slice.length * 3}`;
@@ -307,42 +628,60 @@
 
     slice.forEach((lvl) => {
       const idx = lvl.number - 1;
-      const earned = best[lvl.number] || 0;
+      const earned = bestStars[lvl.number] || 0;
+      const bestMs = bestTimes[lvl.number];
       const row = document.createElement("button");
       row.type = "button";
       row.className = "sector-row";
       row.id = `sectorRow${lvl.number}`;
       row.setAttribute("role", "option");
-      row.setAttribute("aria-selected", String(idx === currentIdx));
+      row.setAttribute("aria-selected", String(!isDailyMode && idx === currentIdx));
 
       const numStr = String(lvl.number).padStart(2, "0");
       const whHtml = levelHasWormhole(lvl) ? `<span class="wh-badge" title="Wormhole sector">◎</span>` : "";
-      const rightStat =
-        earned > 0
-          ? `<span class="row-stars">${"★".repeat(earned)}${"☆".repeat(3 - earned)}</span>`
-          : `<span class="row-par">P${lvl.par}</span>`;
+      let rightStat;
+      if (earned > 0) {
+        const timePart = bestMs != null ? `<span class="row-time">${formatTime(bestMs)}</span>` : "";
+        rightStat = `<span class="row-stars">${"★".repeat(earned)}</span>${timePart}`;
+      } else {
+        rightStat = `<span class="row-par">P${lvl.par}</span>`;
+      }
 
       row.innerHTML = `
         <span class="sector-num">#${numStr}</span>
         <span class="sector-row-name">${lvl.name}</span>
         <span class="sector-row-right">${whHtml}${rightStat}</span>
       `;
-      row.addEventListener("click", () => initLevel(idx));
+      row.addEventListener("click", () => initCampaignLevel(idx));
       els.sectorList.appendChild(row);
-      if (idx === currentIdx) activeRow = row;
+      if (!isDailyMode && idx === currentIdx) activeRow = row;
     });
 
-    els.btnPrevSector.disabled = currentIdx <= 0;
-    els.btnNextSector.disabled = currentIdx >= LEVELS.length - 1;
-    els.jumpInput.value = String(currentIdx + 1);
+    els.btnPrevSector.disabled = isDailyMode || currentIdx <= 0;
+    els.btnNextSector.disabled = isDailyMode || currentIdx >= LEVELS.length - 1;
+    els.jumpInput.value = isDailyMode ? "" : String(currentIdx + 1);
 
     if (scrollActive && activeRow && typeof activeRow.scrollIntoView === "function") {
       activeRow.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
   }
 
+  function updateBestTimeDisplay() {
+    if (isDailyMode) {
+      const rec = loadDailyStore().records[todayStr];
+      els.metricBestTime.textContent = rec ? formatTime(rec.timeMs) : "--";
+    } else {
+      const bestMs = loadBestTimes()[state.lvl.number];
+      els.metricBestTime.textContent = bestMs != null ? formatTime(bestMs) : "--";
+    }
+  }
+
   function renderBoard() {
-    els.sectorHeading.textContent = `Sector ${state.lvl.number}/${LEVELS.length}: ${state.lvl.name}`;
+    if (isDailyMode) {
+      els.sectorHeading.textContent = `Daily Challenge: ${state.lvl.name}`;
+    } else {
+      els.sectorHeading.textContent = `Sector ${state.lvl.number}/${LEVELS.length}: ${state.lvl.name}`;
+    }
     els.sectorSubtitle.textContent = state.lvl.subtitle;
 
     const unlocked = state.collected.size === state.cores.size;
@@ -350,12 +689,14 @@
     els.metricCores.textContent = `${state.collected.size} / ${state.cores.size}`;
     els.metricAirlock.textContent = unlocked ? "UNLOCKED" : "LOCKED";
     els.metricAirlock.className = unlocked ? "metric-value unlocked" : "metric-value";
+    updateBestTimeDisplay();
 
     els.boardGrid.style.gridTemplateColumns = `repeat(${state.cols}, minmax(0, 1fr))`;
     els.boardGrid.innerHTML = "";
 
     const botKey = keyOf(state.pos[0], state.pos[1]);
     const exitKey = keyOf(state.exit[0], state.exit[1]);
+    const ghostKey = ghostActive && ghostPos ? keyOf(ghostPos[0], ghostPos[1]) : null;
 
     for (let r = 0; r < state.rows; r++) {
       for (let c = 0; c < state.cols; c++) {
@@ -393,39 +734,67 @@
           cell.textContent = "·";
         }
 
+        if (ghostActive) {
+          if (ghostTrail.has(k)) cell.classList.add("ghost-trail");
+          if (k === ghostKey) cell.classList.add("ghost-bot");
+        }
+
         els.boardGrid.appendChild(cell);
       }
     }
 
-    if (state.status === "won" && currentIdx < LEVELS.length - 1) {
+    if (state.status === "won" && !isDailyMode && currentIdx < LEVELS.length - 1) {
       els.btnNext.classList.remove("hidden");
     } else {
       els.btnNext.classList.add("hidden");
     }
   }
 
-  function initLevel(idx) {
+  function initCampaignLevel(idx) {
     if (idx < 0 || idx >= LEVELS.length) return;
-    stopDemo();
+    stopGhost();
+    resetTimer();
     animating = false;
+    isDailyMode = false;
     currentIdx = idx;
     activeZone = Math.min(ZONES.length - 1, Math.floor(idx / 20));
     state = parseLevel(LEVELS[idx]);
-    setStatus("Fire thrusters with WASD, Arrow keys, or swipe. Collect all ★ cores to unlock E.");
+    setStatus("Fire thrusters with WASD, Arrow keys, or swipe. Timer starts on first move!");
     renderSectorPanel(true);
     renderBoard();
   }
 
-  function executeMove(dirKey, onComplete) {
-    if (animating || state.status !== "playing") return;
-    const res = simulateGlide(state.pos, state.collected, dirKey);
+  function initDailyChallenge() {
+    if (!Daily) return;
+    todayStr = Daily.getLocalDateStr();
+    dailyLevel = Daily.generateDailyLevel(todayStr);
+    stopGhost();
+    resetTimer();
+    animating = false;
+    isDailyMode = true;
+    state = parseLevel(dailyLevel);
+    setStatus(`Daily Challenge (${todayStr}) — Par ${dailyLevel.par}. Solve to grow your streak!`);
+    renderSectorPanel(false);
+    renderBoard();
+  }
 
-    if (res.pos[0] === state.pos[0] && res.pos[1] === state.pos[1] && res.status === "playing" && !res.warped) {
+  function executeMove(dirKey) {
+    stopGhost();
+    if (animating || state.status !== "playing") return;
+
+    const res = simulateGlide(state.pos, state.collected, dirKey);
+    if (
+      res.pos[0] === state.pos[0] &&
+      res.pos[1] === state.pos[1] &&
+      res.status === "playing" &&
+      !res.warped
+    ) {
       playSound("blocked");
       setStatus(`Blocked by hull to the ${DIRS[dirKey].label.toLowerCase()}.`);
-      if (onComplete) onComplete();
       return;
     }
+
+    startTimerIfNeeded();
 
     state.history.push({
       pos: [...state.pos],
@@ -439,6 +808,7 @@
     animating = true;
     playSound("glide");
 
+    const { dr, dc } = DIRS[dirKey];
     let stepIdx = 1;
     const stepDelay = Math.max(20, Math.min(44, Math.floor(170 / Math.max(1, res.path.length - 1))));
 
@@ -452,11 +822,16 @@
       const jumped = Math.abs(cur[0] - prev[0]) + Math.abs(cur[1] - prev[1]) > 1;
       if (jumped) {
         playSound("warp");
+        spawnRadialBurst(prev[0], prev[1], "#24e0b8", 10, 22);
+        spawnRadialBurst(cur[0], cur[1], "#24e0b8", 14, 28);
+      } else {
+        spawnThrusterParticles(prev[0], prev[1], dr, dc, false);
       }
 
       if (state.cores.has(curKey) && !state.collected.has(curKey)) {
         state.collected.add(curKey);
         playSound("core");
+        spawnRadialBurst(cur[0], cur[1], "#f7b538", 18, 32);
       }
 
       if (stepIdx < res.path.length - 1) {
@@ -470,19 +845,54 @@
       state.status = res.status;
 
       if (res.status === "crashed") {
+        stopTimer();
         playSound("crash");
+        renderBoard();
+        triggerPlasmaShake(cur[0], cur[1]);
         setStatus("Zapped by a plasma vent! Press U to undo or R to restart.", "crashed");
-      } else if (res.status === "won") {
+        return;
+      }
+
+      if (res.status === "won") {
+        stopTimer();
+        const finalMs = Math.max(10, Math.round(elapsedMs));
         const stars = computeStars(state.moves, state.lvl.par);
-        saveBestStars(state.lvl.number, stars);
         playSound("win");
-        const suffix = currentIdx === LEVELS.length - 1 ? " All 100 sectors conquered!" : "";
-        setStatus(`Airlock docked in ${state.moves} moves! ${"★".repeat(stars)}${"☆".repeat(3 - stars)}${suffix}`, "won");
+        renderBoard();
+        spawnRadialBurst(cur[0], cur[1], "#31c48d", 24, 42);
+
+        if (isDailyMode) {
+          const { store, isNewPb } = saveDailyWin(todayStr, state.moves, stars, finalMs);
+          const pbTag = isNewPb ? " · NEW PB!" : "";
+          setStatus(
+            `Daily cleared in ${state.moves} moves (${formatTime(finalMs)})${pbTag} · ${"★".repeat(stars)} · Streak ${store.streak}d!`,
+            "won"
+          );
+        } else {
+          saveBestStars(state.lvl.number, stars);
+          const isNewPb = saveBestTime(state.lvl.number, finalMs);
+          const pbTag = isNewPb ? " · NEW PB!" : "";
+          const suffix = currentIdx === LEVELS.length - 1 ? " All 100 sectors conquered!" : "";
+          setStatus(
+            `Docked in ${state.moves} moves (${formatTime(finalMs)})${pbTag} · ${"★".repeat(stars)}${"☆".repeat(3 - stars)}${suffix}`,
+            "won"
+          );
+        }
+
         renderSectorPanel(false);
-      } else if (res.newlyCollected.length > 0 && state.collected.size === state.cores.size) {
-        setStatus(res.warped ? "Warped and collected final core — Airlock E unlocked!" : "All energy cores online — Airlock E unlocked!");
+        renderBoard();
+        return;
+      }
+
+      if (res.newlyCollected.length > 0 && state.collected.size === state.cores.size) {
+        setStatus(
+          res.warped
+            ? "Warped and collected final core — Airlock E unlocked!"
+            : "All energy cores online — Airlock E unlocked!"
+        );
       } else if (state.clamps.has(curKey)) {
         playSound("clamp");
+        spawnRadialBurst(cur[0], cur[1], "#58a6ff", 10, 20);
         setStatus(res.warped ? "Warped and engaged magnetic clamp." : "Magnetic clamp engaged.");
       } else if (res.warped) {
         setStatus(`Warped through wormhole drifting ${DIRS[dirKey].label.toLowerCase()}!`);
@@ -491,102 +901,156 @@
       }
 
       renderBoard();
-      if (onComplete) onComplete();
     }
 
     advance();
   }
 
   function undoMove() {
-    stopDemo();
+    stopGhost();
     if (animating) return;
     if (state.history.length === 0) {
       setStatus("Nothing to undo.");
       return;
     }
     const prev = state.history.pop();
+    const wasStopped = state.status !== "playing";
     state.pos = prev.pos;
     state.collected = prev.collected;
     state.moves = prev.moves;
     state.status = prev.status;
     state.trail = new Set();
+    if (wasStopped && state.status === "playing" && state.moves > 0) {
+      startTimerIfNeeded();
+    } else if (state.moves === 0) {
+      resetTimer();
+    }
     setStatus("Reverted last thrust.");
     renderBoard();
   }
 
   function showHint() {
-    stopDemo();
-    if (animating) return;
-    const plan = solveBFS();
+    stopGhost();
+    if (animating || state.status !== "playing") return;
+    const plan = solveBFS(state.pos, state.collected);
     if (plan && plan.length > 0) {
       const nextDir = DIRS[plan[0]];
       const noun = plan.length === 1 ? "move" : "moves";
-      setStatus(`Nav computer suggests: ${nextDir.label} (${nextDir.key}) — ${plan.length} optimal ${noun} remaining.`);
+      setStatus(
+        `Nav computer suggests: ${nextDir.label} (${nextDir.key}) — ${plan.length} optimal ${noun} remaining.`
+      );
     } else {
       setStatus("No winning path from here — press Undo (U) or Restart (R).", "crashed");
     }
   }
 
-  function runDemo() {
-    if (demoTimer !== null) {
-      stopDemo();
-      setStatus("Auto-demo stopped.");
+  function toggleGhostReplay() {
+    if (ghostActive) {
+      stopGhost(true);
       return;
     }
-    initLevel(currentIdx);
-    const plan = solveBFS();
-    if (!plan || plan.length === 0) return;
+    if (animating) return;
 
-    els.btnDemo.textContent = "Stop Demo";
-    setStatus(`Auto-playing optimal ${plan.length}-move route…`);
-
-    let i = 0;
-    function step() {
-      if (i >= plan.length) {
-        demoTimer = null;
-        els.btnDemo.textContent = "Auto Demo";
-        return;
-      }
-      const dk = plan[i++];
-      executeMove(dk, () => {
-        if (i < plan.length && els.btnDemo.textContent === "Stop Demo") {
-          demoTimer = setTimeout(step, 240);
-        } else {
-          demoTimer = null;
-          els.btnDemo.textContent = "Auto Demo";
-        }
-      });
+    const optimalPlan = solveBFS(state.start, new Set());
+    if (!optimalPlan || optimalPlan.length === 0) {
+      setStatus("No optimal route available for Ghost Replay.");
+      return;
     }
 
-    demoTimer = setTimeout(step, 240);
+    ghostActive = true;
+    ghostPos = [...state.start];
+    ghostTrail = new Set([keyOf(state.start[0], state.start[1])]);
+    els.btnGhost.textContent = "Stop Ghost (G)";
+    els.btnGhost.classList.add("ghost-active");
+    setStatus(`Ghost Replay: watching optimal ${optimalPlan.length}-move Par solution…`, "ghost");
+    renderBoard();
+
+    let moveIndex = 0;
+    let gPos = [...state.start];
+    let gCollected = new Set();
+
+    function playNextMove() {
+      if (!ghostActive) return;
+      if (moveIndex >= optimalPlan.length) {
+        setStatus(
+          `Ghost Replay finished (${optimalPlan.length} moves, Par ${state.lvl.par}). Now try it yourself!`,
+          "ghost"
+        );
+        ghostTimer = setTimeout(() => stopGhost(false), 1400);
+        return;
+      }
+
+      const dk = optimalPlan[moveIndex];
+      const dirInfo = DIRS[dk];
+      const sim = simulateGlide(gPos, gCollected, dk);
+      moveIndex += 1;
+      setStatus(
+        `Ghost [${moveIndex}/${optimalPlan.length}]: Thrust ${dirInfo.label} (${dirInfo.key})`,
+        "ghost"
+      );
+
+      let stepIdx = 1;
+      const stepDelay = Math.max(28, Math.min(55, Math.floor(220 / Math.max(1, sim.path.length - 1))));
+
+      function stepCell() {
+        if (!ghostActive) return;
+        const prev = sim.path[stepIdx - 1];
+        const cur = sim.path[stepIdx];
+        ghostTrail.add(keyOf(prev[0], prev[1]));
+        ghostPos = [...cur];
+        renderBoard();
+
+        const jumped = Math.abs(cur[0] - prev[0]) + Math.abs(cur[1] - prev[1]) > 1;
+        if (jumped) {
+          spawnRadialBurst(cur[0], cur[1], "rgba(36, 224, 184, 0.7)", 10, 22);
+        } else {
+          spawnThrusterParticles(prev[0], prev[1], dirInfo.dr, dirInfo.dc, true);
+        }
+
+        if (stepIdx < sim.path.length - 1) {
+          stepIdx += 1;
+          ghostTimer = setTimeout(stepCell, jumped ? stepDelay + 60 : stepDelay);
+          return;
+        }
+
+        gPos = sim.pos;
+        gCollected = sim.collected;
+        ghostTimer = setTimeout(playNextMove, 320);
+      }
+
+      stepCell();
+    }
+
+    ghostTimer = setTimeout(playNextMove, 300);
   }
 
   // Event bindings
   document.querySelectorAll(".dpad-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      stopDemo();
-      executeMove(btn.dataset.dir);
-    });
+    btn.addEventListener("click", () => executeMove(btn.dataset.dir));
   });
 
+  els.btnDaily.addEventListener("click", () => initDailyChallenge());
   els.btnUndo.addEventListener("click", undoMove);
-  els.btnRestart.addEventListener("click", () => initLevel(currentIdx));
+  els.btnRestart.addEventListener("click", () => {
+    if (isDailyMode) initDailyChallenge();
+    else initCampaignLevel(currentIdx);
+  });
   els.btnHint.addEventListener("click", showHint);
-  els.btnDemo.addEventListener("click", runDemo);
+  els.btnGhost.addEventListener("click", toggleGhostReplay);
   els.btnNext.addEventListener("click", () => {
-    if (currentIdx < LEVELS.length - 1) initLevel(currentIdx + 1);
+    if (!isDailyMode && currentIdx < LEVELS.length - 1) initCampaignLevel(currentIdx + 1);
   });
   els.btnPrevSector.addEventListener("click", () => {
-    if (currentIdx > 0) initLevel(currentIdx - 1);
+    if (!isDailyMode && currentIdx > 0) initCampaignLevel(currentIdx - 1);
   });
   els.btnNextSector.addEventListener("click", () => {
-    if (currentIdx < LEVELS.length - 1) initLevel(currentIdx + 1);
+    if (!isDailyMode && currentIdx < LEVELS.length - 1) initCampaignLevel(currentIdx + 1);
   });
   els.jumpInput.addEventListener("change", () => {
     const val = parseInt(els.jumpInput.value, 10);
     if (!Number.isNaN(val) && val >= 1 && val <= LEVELS.length) {
-      initLevel(val - 1);
-    } else {
+      initCampaignLevel(val - 1);
+    } else if (!isDailyMode) {
       els.jumpInput.value = String(currentIdx + 1);
     }
   });
@@ -614,16 +1078,18 @@
     };
     if (keyMap[e.key]) {
       e.preventDefault();
-      stopDemo();
       executeMove(keyMap[e.key]);
     } else if (e.key === "u" || e.key === "U") {
       undoMove();
     } else if (e.key === "r" || e.key === "R") {
-      initLevel(currentIdx);
+      if (isDailyMode) initDailyChallenge();
+      else initCampaignLevel(currentIdx);
     } else if (e.key === "h" || e.key === "H") {
       showHint();
-    } else if (e.key === "Enter" && state.status === "won" && currentIdx < LEVELS.length - 1) {
-      initLevel(currentIdx + 1);
+    } else if (e.key === "g" || e.key === "G") {
+      toggleGhostReplay();
+    } else if (e.key === "Enter" && state.status === "won" && !isDailyMode && currentIdx < LEVELS.length - 1) {
+      initCampaignLevel(currentIdx + 1);
     }
   });
 
@@ -638,7 +1104,6 @@
     const dy = e.clientY - touchStart.y;
     touchStart = null;
     if (Math.hypot(dx, dy) < 24) return;
-    stopDemo();
     if (Math.abs(dx) > Math.abs(dy)) {
       executeMove(dx > 0 ? "RIGHT" : "LEFT");
     } else {
@@ -646,7 +1111,14 @@
     }
   });
 
+  window.addEventListener("resize", syncFxCanvasSize);
+
+  // Boot
+  if (Daily) {
+    todayStr = Daily.getLocalDateStr();
+    dailyLevel = Daily.generateDailyLevel(todayStr);
+  }
   if (LEVELS.length > 0) {
-    initLevel(0);
+    initCampaignLevel(0);
   }
 })();

@@ -7,7 +7,7 @@ import time
 from typing import Callable, TextIO
 
 from .game import Direction, GameState, get_level, solve_level
-from .levels import LEVELS
+from .levels import LEVELS, LevelDefinition
 
 RESET = "\033[0m"
 BOLD = "\033[1m"
@@ -29,7 +29,10 @@ def render_board(state: GameState, *, use_color: bool = True) -> str:
     """Render the current sector grid, HUD, and legend as text."""
     lines: list[str] = []
     lvl = state.level
-    header = f"Sector {lvl.number}/{len(LEVELS)}: {lvl.name}"
+    if lvl.number == 0:
+        header = f"Daily Challenge: {lvl.name}"
+    else:
+        header = f"Sector {lvl.number}/{len(LEVELS)}: {lvl.name}"
     lines.append(_paint(header, BOLD + CYAN, use_color))
     lines.append(_paint(lvl.subtitle, DIM, use_color))
 
@@ -83,20 +86,22 @@ def render_board(state: GameState, *, use_color: bool = True) -> str:
 def run_demo(
     level_number: int = 1,
     *,
+    level: LevelDefinition | None = None,
     use_color: bool = False,
     delay: float = 0.0,
     out: TextIO | None = None,
 ) -> int:
-    """Auto-play the optimal BFS solution for a sector."""
+    """Auto-play the optimal BFS solution for a sector or Daily Challenge."""
     stream = out or sys.stdout
-    lvl = get_level(level_number)
+    lvl = level if level is not None else get_level(level_number)
     solution = solve_level(lvl)
     if solution is None:
-        print(f"No solution found for Sector {lvl.number}.", file=stream)
+        print(f"No solution found for {lvl.name}.", file=stream)
         return 1
 
     state = GameState(lvl)
-    print(f"=== Auto-Demo: Sector {lvl.number} ({lvl.name}) ===", file=stream)
+    label = lvl.name if lvl.number == 0 else f"Sector {lvl.number} ({lvl.name})"
+    print(f"=== Auto-Demo: {label} ===", file=stream)
     print(f"Optimal path ({len(solution)} moves): {' -> '.join(d.label for d in solution)}", file=stream)
     print("", file=stream)
     print(render_board(state, use_color=use_color), file=stream)
@@ -115,16 +120,18 @@ def run_demo(
 def play_interactive(
     start_level: int = 1,
     *,
+    daily_level: LevelDefinition | None = None,
     use_color: bool | None = None,
     input_fn: Callable[[str], str] = input,
     out: TextIO | None = None,
 ) -> int:
-    """Run the interactive terminal campaign loop."""
+    """Run the interactive terminal campaign or Daily Challenge loop."""
     stream = out or sys.stdout
     color_enabled = stream.isatty() if use_color is None else use_color
 
-    level_num = start_level
-    state = GameState(get_level(level_num))
+    is_daily = daily_level is not None
+    level_num = 0 if is_daily else start_level
+    state = GameState(daily_level if daily_level is not None else get_level(level_num))
     status_msg = "Thrust with W/A/S/D. Type H for a hint, U to undo, R to restart, Q to quit."
     total_stars = 0
     cleared: set[int] = set()
@@ -137,13 +144,16 @@ def play_interactive(
         print(f"> {status_msg}", file=stream)
 
         if state.status == "won":
-            if level_num not in cleared:
-                cleared.add(level_num)
-                total_stars += state.stars()
-            if level_num < len(LEVELS):
-                prompt = "[Enter] Next sector | [R] Replay | [Q] Quit > "
+            if is_daily:
+                prompt = "Daily Challenge complete! | [R] Replay | [Q] Quit > "
             else:
-                prompt = f"Campaign complete! Stars: {total_stars}/{len(LEVELS) * 3} | [R] Replay | [Q] Quit > "
+                if level_num not in cleared:
+                    cleared.add(level_num)
+                    total_stars += state.stars()
+                if level_num < len(LEVELS):
+                    prompt = "[Enter] Next sector | [R] Replay | [Q] Quit > "
+                else:
+                    prompt = f"Campaign complete! Stars: {total_stars}/{len(LEVELS) * 3} | [R] Replay | [Q] Quit > "
         else:
             prompt = "[W/A/S/D] Thrust | [H] Hint | [U] Undo | [R] Restart | [Q] Quit > "
 
@@ -156,7 +166,7 @@ def play_interactive(
         cmd = raw.strip().lower()
 
         if state.status == "won" and cmd == "":
-            if level_num < len(LEVELS):
+            if not is_daily and level_num < len(LEVELS):
                 level_num += 1
                 state = GameState(get_level(level_num))
                 status_msg = f"Entered Sector {level_num}: {state.level.name}."
@@ -191,7 +201,7 @@ def play_interactive(
                 status_msg = "No winning path from here — press U to undo or R to restart."
             continue
 
-        if cmd.startswith("level "):
+        if not is_daily and cmd.startswith("level "):
             parts = cmd.split()
             if len(parts) == 2 and parts[1].isdigit():
                 target = int(parts[1])
