@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Antigravity Drift — Zero-Gravity Puzzle Game</title>
+  <meta
+    name="description"
+    content="Play Antigravity Drift in your browser: a zero-gravity grid puzzle game with 5 handcrafted orbital sectors, magnetic clamps, plasma hazards, and a built-in BFS nav solver."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@400;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Antigravity Drift</h1>
+        <p>Zero-gravity orbital puzzle &mdash; glide until you strike hull or engage a magnetic clamp.</p>
+      </div>
+      <div class="topbar-meta">
+        <span id="campaignScore" class="campaign-score" aria-label="Campaign stars earned">★ 0 / 15</span>
+        <button id="btnSound" type="button" class="icon-btn" aria-pressed="true">Sound: ON</button>
+      </div>
+    </header>
+
+    <nav id="sectorStrip" class="sector-strip" role="tablist" aria-label="Playable sectors"></nav>
+
+    <section class="workspace" aria-label="Game arena">
+      <div class="board-panel">
+        <div class="hud-row">
+          <div>
+            <h2 id="sectorHeading" class="sector-heading">Sector 1: Docking Bay Alpha</h2>
+            <p id="sectorSubtitle" class="sector-subtitle"></p>
+          </div>
+          <div class="hud-metrics">
+            <span><span class="metric-label">MOVES</span><span id="metricMoves" class="metric-value">0 / Par 4</span></span>
+            <span><span class="metric-label">CORES</span><span id="metricCores" class="metric-value cores">0 / 2</span></span>
+            <span><span class="metric-label">AIRLOCK</span><span id="metricAirlock" class="metric-value">LOCKED</span></span>
+          </div>
+        </div>
+
+        <div id="boardStage" class="board-stage">
+          <div id="boardGrid" class="board-grid" role="grid" aria-label="Zero-gravity sector board"></div>
+        </div>
+
+        <div class="status-bar" aria-live="polite">
+          <span id="statusText" class="status-text"></span>
+          <button id="btnNext" type="button" class="next-btn hidden">Next Sector &rarr;</button>
+        </div>
+      </div>
+
+      <aside class="controls-panel" aria-label="Thruster controls and legend">
+        <div>
+          <h3 class="panel-title">Thrusters</h3>
+          <div class="dpad-grid">
+            <div></div>
+            <button id="btnUp" type="button" data-dir="UP" class="dpad-btn" aria-label="Thrust Up">▲<span>W</span></button>
+            <div></div>
+            <button id="btnLeft" type="button" data-dir="LEFT" class="dpad-btn" aria-label="Thrust Left">◀<span>A</span></button>
+            <button id="btnDown" type="button" data-dir="DOWN" class="dpad-btn" aria-label="Thrust Down">▼<span>S</span></button>
+            <button id="btnRight" type="button" data-dir="RIGHT" class="dpad-btn" aria-label="Thrust Right">▶<span>D</span></button>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="panel-title">Nav Computer</h3>
+          <div class="action-grid">
+            <button id="btnHint" type="button" class="action-btn primary">Hint (H)</button>
+            <button id="btnDemo" type="button" class="action-btn">Auto Demo</button>
+            <button id="btnUndo" type="button" class="action-btn">Undo (U)</button>
+            <button id="btnRestart" type="button" class="action-btn">Restart (R)</button>
+          </div>
+        </div>
+
+        <div class="legend-section">
+          <h3 class="panel-title">Tile Legend</h3>
+          <ul class="legend-list">
+            <li class="legend-item">
+              <span class="legend-swatch" style="background: var(--bot-cyan); color: hsl(216, 30%, 8%);">●</span>
+              Drift-Bot
+            </li>
+            <li class="legend-item">
+              <span class="legend-swatch" style="background: var(--core-amber-dim); color: var(--core-amber);">★</span>
+              Energy Core
+            </li>
+            <li class="legend-item">
+              <span class="legend-swatch" style="background: var(--clamp-blue-dim); color: var(--clamp-blue);">+</span>
+              Mag Clamp
+            </li>
+            <li class="legend-item">
+              <span class="legend-swatch" style="background: var(--plasma-red-dim); color: var(--plasma-red);">✕</span>
+              Plasma Vent
+            </li>
+            <li class="legend-item">
+              <span class="legend-swatch" style="background: var(--exit-emerald-dim); color: var(--exit-emerald);">E</span>
+              Airlock Exit
+            </li>
+            <li class="legend-item">
+              <span class="legend-swatch" style="background: var(--bg-hull);"></span>
+              Hull Wall
+            </li>
+          </ul>
+        </div>
+      </aside>
+    </section>
+
+    <footer class="footer">
+      <span>Keyboard: WASD / Arrows &middot; H Hint &middot; U Undo &middot; R Restart &middot; Swipe supported</span>
+      <a href="https://github.com/ratnakumar-jv/antigravity-drift" target="_blank" rel="noopener noreferrer">
+        View Python Source on GitHub &rarr;
+      </a>
+    </footer>
+  </main>
+
+  <script src="./game.js"></script>
+</body>
+</html>
