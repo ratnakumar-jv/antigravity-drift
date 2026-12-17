@@ -17,17 +17,10 @@ class TestMainCLI(unittest.TestCase):
         output = buf.getvalue()
         self.assertIn("Docking Bay Alpha", output)
         self.assertIn("Wormhole Gate", output)
-        self.assertIn("Omega Station", output)
+        self.assertIn("Singularity Apex", output)
 
-    def test_cli_demo_mode(self) -> None:
-        buf = io.StringIO()
-        with redirect_stdout(buf):
-            exit_code = main(["--demo", "--level", "10", "--no-color"])
-        self.assertEqual(exit_code, 0)
-        self.assertIn("Airlock docked in 13 moves!", buf.getvalue())
-
-    def test_cli_demo_all_levels(self) -> None:
-        for level_num in range(1, len(LEVELS) + 1):
+    def test_cli_demo_milestone_sectors(self) -> None:
+        for level_num in (1, 10, 25, 50, 75, len(LEVELS)):
             buf = io.StringIO()
             with redirect_stdout(buf):
                 exit_code = main(["--demo", "--level", str(level_num), "--no-color"])

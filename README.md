@@ -4,7 +4,15 @@
 
 **[▶ Play Antigravity Drift directly in your browser](https://ratnakumar-jv.github.io/antigravity-drift/)** — no installation required!
 
-A zero-gravity grid puzzle game playable both **in the browser** and as a **pure standard-library Python CLI**—complete with **15 escalating sectors**, magnetic clamps, momentum-preserving quantum wormholes, plasma hazards, star ratings, undo/restart history, and a built-in Breadth-First Search (BFS) optimal-path solver for live hints and auto-demo mode.
+A zero-gravity grid puzzle game playable both **in the browser** and as a **pure standard-library Python CLI**—complete with **100 BFS-verified sectors across 5 themed zones** (300 total stars), magnetic clamps, momentum-preserving quantum wormholes, plasma hazards, undo/restart history, and a built-in Breadth-First Search (BFS) optimal-path solver for live hints and auto-demo mode.
+
+## Campaign Zones (100 Sectors)
+
+- **Zone I (1–20): Orbital Dockyard** — Zero-G rebounds, magnetic clamps, plasma lanes, and first wormholes
+- **Zone II (21–40): Asteroid Belt** — Dense hull corridors and split-chamber warps
+- **Zone III (41–60): Plasma Foundry** — High-hazard plasma gauntlets and precision clamp pivots
+- **Zone IV (61–80): Quantum Relay** — Multi-warp momentum loops and four-core vaults
+- **Zone V (81–100): Singularity Horizon** — Master endgame sectors culminating in **Sector 100: Singularity Apex**
 
 ## How to Play
 
@@ -36,22 +44,22 @@ Run interactively with zero external dependencies:
 PYTHONPATH=src python3 -m antigravity_drift
 ```
 
-List all 15 sectors:
+List all 100 sectors:
 
 ```bash
 PYTHONPATH=src python3 -m antigravity_drift --list-levels
 ```
 
-Watch the BFS solver auto-play any sector (1–15):
+Watch the BFS solver auto-play any sector (1–100):
 
 ```bash
-PYTHONPATH=src python3 -m antigravity_drift --demo --level 10
+PYTHONPATH=src python3 -m antigravity_drift --demo --level 100
 ```
 
 Start on a specific sector:
 
 ```bash
-PYTHONPATH=src python3 -m antigravity_drift --level 6
+PYTHONPATH=src python3 -m antigravity_drift --level 42
 ```
 
 ## Project Structure
@@ -59,21 +67,23 @@ PYTHONPATH=src python3 -m antigravity_drift --level 6
 ```text
 antigravity-drift/
 ├── docs/
-│   ├── index.html        # Standalone browser version (GitHub Pages)
-│   ├── styles.css
-│   └── game.js
+│   ├── index.html          # Standalone browser version (GitHub Pages)
+│   ├── styles.css          # Layout with right-side 100-sector browser
+│   ├── levels.js           # 100 BFS-verified sectors
+│   └── game.js             # Animated zero-G engine & BFS solver
 ├── pyproject.toml
 ├── src/
 │   └── antigravity_drift/
 │       ├── __init__.py
 │       ├── __main__.py
-│       ├── cli.py        # ANSI renderer, interactive loop, auto-demo
-│       ├── game.py       # Zero-G physics, wormholes, and BFS optimal solver
-│       ├── levels.py     # 15 BFS-verified puzzle sectors
-│       └── main.py       # CLI argument parser and entry point
+│       ├── cli.py          # ANSI renderer, interactive loop, auto-demo
+│       ├── game.py         # Zero-G physics, wormholes, and BFS solver
+│       ├── levels.py       # Level loader
+│       ├── levels_data.json# 100 BFS-verified puzzle sectors
+│       └── main.py         # CLI argument parser and entry point
 └── tests/
-    ├── test_game.py      # Engine, wormhole, parity, and level solvability tests
-    └── test_main.py      # CLI flag tests
+    ├── test_game.py        # Engine, wormhole, parity, and 100-level tests
+    └── test_main.py        # CLI flag tests
 ```
 
 ## Running Tests

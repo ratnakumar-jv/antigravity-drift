@@ -1,245 +1,14 @@
 (() => {
   "use strict";
 
-  const LEVELS = [
-    {
-      number: 1,
-      name: "Docking Bay Alpha",
-      subtitle: "Learn zero-G inertia: you glide until you hit a hull wall.",
-      par: 4,
-      grid: [
-        "#########",
-        "#@....*.#",
-        "#..#....#",
-        "#.....#.#",
-        "#.#.....#",
-        "#*.....E#",
-        "#########",
-      ],
-    },
-    {
-      number: 2,
-      name: "Magnetic Clamps",
-      subtitle: "Magnetic '+' clamps halt your drift mid-corridor.",
-      par: 6,
-      grid: [
-        "##########",
-        "#@..+....#",
-        "#..#....*#",
-        "#...X.#..#",
-        "#*..+....#",
-        "#..#...E.#",
-        "##########",
-      ],
-    },
-    {
-      number: 3,
-      name: "Plasma Corridor",
-      subtitle: "Weave around 'X' plasma vents using hull rebounds and clamps.",
-      par: 8,
-      grid: [
-        "###########",
-        "#@X..X#XX*#",
-        "#...#...#.#",
-        "##......+.#",
-        "#.###.....#",
-        "##...+..*E#",
-        "###########",
-      ],
-    },
-    {
-      number: 4,
-      name: "Orbital Relay",
-      subtitle: "Collect all three energy cores across a tight bulkhead maze.",
-      par: 10,
-      grid: [
-        "###########",
-        "#@.#X.##..#",
-        "#X.....#X.#",
-        "#..#..#...#",
-        "#...X##X..#",
-        "#**.+*.#..#",
-        "#+...#.+.E#",
-        "###########",
-      ],
-    },
-    {
-      number: 5,
-      name: "Singularity Core",
-      subtitle: "Master momentum, magnetic clamps, and plasma fields to escape.",
-      par: 14,
-      grid: [
-        "############",
-        "#@........+#",
-        "#*##X.*.X#+#",
-        "#..X.#.....#",
-        "#.#.##..#..#",
-        "#.X#X.X.*+.#",
-        "##..#..#..E#",
-        "############",
-      ],
-    },
-    {
-      number: 6,
-      name: "Wormhole Gate",
-      subtitle: "Enter an 'O' wormhole to warp across the station while keeping momentum.",
-      par: 7,
-      grid: [
-        "##########",
-        "#@...O...#",
-        "#.X.X+..O#",
-        "#.#*..#.*#",
-        "##...###.#",
-        "#..+..#.E#",
-        "##########",
-      ],
-    },
-    {
-      number: 7,
-      name: "Phase Shift",
-      subtitle: "Use a wormhole jump to breach a sealed bulkhead lane.",
-      par: 10,
-      grid: [
-        "###########",
-        "#@O...#.#+#",
-        "#....#.X#.#",
-        "##..+..XX*#",
-        "#.#*.#....#",
-        "#..##O...E#",
-        "###########",
-      ],
-    },
-    {
-      number: 8,
-      name: "Gravity Well",
-      subtitle: "Chain magnetic clamps and multi-warp rebounds around plasma vents.",
-      par: 11,
-      grid: [
-        "###########",
-        "#@..*X....#",
-        "#.#X.##..X#",
-        "#...+O.#..#",
-        "#.*#O.+..+#",
-        "##..X*#...#",
-        "#.##.#...E#",
-        "###########",
-      ],
-    },
-    {
-      number: 9,
-      name: "Solar Flare",
-      subtitle: "Thread narrow plasma shields using a precision wormhole drop.",
-      par: 12,
-      grid: [
-        "###########",
-        "#@.O......#",
-        "##+.#X..+##",
-        "#.#XO.#X*.#",
-        "###.X..#.+#",
-        "#..#X#..#.#",
-        "#.**.....E#",
-        "###########",
-      ],
-    },
-    {
-      number: 10,
-      name: "Twin Bulkhead",
-      subtitle: "Two sealed chambers linked only by a quantum wormhole conduit.",
-      par: 13,
-      grid: [
-        "###########",
-        "#@.O###.+*#",
-        "#.*..#...O#",
-        "#..*.#.#+.#",
-        "#XX#.#....#",
-        "#....#X..##",
-        "#.+..##X.E#",
-        "###########",
-      ],
-    },
-    {
-      number: 11,
-      name: "Cryo Conduit",
-      subtitle: "Loop through the wormhole four times to sweep every core.",
-      par: 13,
-      grid: [
-        "############",
-        "#@.#...#..X#",
-        "#O....*....#",
-        "#.#.#X#.+..#",
-        "#..O#.+X..##",
-        "#.#*#+.X...#",
-        "#*##.X.##.E#",
-        "############",
-      ],
-    },
-    {
-      number: 12,
-      name: "Reactor Bypass",
-      subtitle: "Navigate twin plasma corridors with surgical magnetic clamp stops.",
-      par: 14,
-      grid: [
-        "############",
-        "#@##X....#.#",
-        "#.*OX.O.*..#",
-        "#*...#++.###",
-        "##....#..X.#",
-        "##X#...X#.##",
-        "#X.#.+....E#",
-        "############",
-      ],
-    },
-    {
-      number: 13,
-      name: "Event Horizon",
-      subtitle: "Four energy cores guarded by dense plasma emitters.",
-      par: 15,
-      grid: [
-        "############",
-        "#@...*..O.##",
-        "#.#+#.X.*###",
-        "#..+.##...*#",
-        "#.#...+##..#",
-        "#....+..X.X#",
-        "#.#.#.....O#",
-        "#...X*X#X#E#",
-        "############",
-      ],
-    },
-    {
-      number: 14,
-      name: "Quantum Drift",
-      subtitle: "High-velocity rebounds through an intricate four-core relay.",
-      par: 17,
-      grid: [
-        "############",
-        "#@..##.....#",
-        "#+O..#...*##",
-        "#.###X....X#",
-        "##.X..*.++##",
-        "#.#..X#X.O##",
-        "#..+.*..#.##",
-        "#.X..#...*E#",
-        "############",
-      ],
-    },
-    {
-      number: 15,
-      name: "Omega Station",
-      subtitle: "The final zero-gravity gauntlet — master every system to dock.",
-      par: 19,
-      grid: [
-        "#############",
-        "#@..##.+..###",
-        "##*.#.##....#",
-        "#......O.**.#",
-        "##..XX##X..##",
-        "#..OX.....#+#",
-        "#..X...#+...#",
-        "#.+#X..#.*XE#",
-        "#############",
-      ],
-    },
+  const LEVELS = window.ANTIGRAVITY_LEVELS || [];
+
+  const ZONES = [
+    { id: 0, range: "1–20", name: "Zone I · Orbital Dockyard", start: 0, end: 20 },
+    { id: 1, range: "21–40", name: "Zone II · Asteroid Belt", start: 20, end: 40 },
+    { id: 2, range: "41–60", name: "Zone III · Plasma Foundry", start: 40, end: 60 },
+    { id: 3, range: "61–80", name: "Zone IV · Quantum Relay", start: 60, end: 80 },
+    { id: 4, range: "81–100", name: "Zone V · Singularity Horizon", start: 80, end: 100 },
   ];
 
   const DIRS = {
@@ -252,6 +21,7 @@
   const STORAGE_KEY = "antigravity_drift_stars_v1";
 
   let currentIdx = 0;
+  let activeZone = 0;
   let state = null;
   let animating = false;
   let demoTimer = null;
@@ -259,7 +29,13 @@
   let audioCtx = null;
 
   const els = {
-    sectorStrip: document.getElementById("sectorStrip"),
+    zoneTabs: document.getElementById("zoneTabs"),
+    zoneLabel: document.getElementById("zoneLabel"),
+    zoneStars: document.getElementById("zoneStars"),
+    sectorList: document.getElementById("sectorList"),
+    jumpInput: document.getElementById("jumpInput"),
+    btnPrevSector: document.getElementById("btnPrevSector"),
+    btnNextSector: document.getElementById("btnNextSector"),
     sectorHeading: document.getElementById("sectorHeading"),
     sectorSubtitle: document.getElementById("sectorSubtitle"),
     metricMoves: document.getElementById("metricMoves"),
@@ -489,41 +265,80 @@
     return 1;
   }
 
-  function renderSectorTabs() {
+  function levelHasWormhole(lvl) {
+    return lvl.grid.some((row) => row.includes("O"));
+  }
+
+  function renderSectorPanel(scrollActive = false) {
     const best = loadBestStars();
     let totalStars = 0;
-    els.sectorStrip.innerHTML = "";
+    for (const lvl of LEVELS) {
+      totalStars += best[lvl.number] || 0;
+    }
+    els.campaignScore.textContent = `★ ${totalStars} / ${LEVELS.length * 3}`;
 
-    let activeBtn = null;
-    LEVELS.forEach((lvl, idx) => {
-      const earned = best[lvl.number] || 0;
-      totalStars += earned;
+    // Render 5 zone tabs
+    els.zoneTabs.innerHTML = "";
+    ZONES.forEach((zone) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "sector-tab";
+      btn.className = "zone-tab";
       btn.setAttribute("role", "tab");
-      btn.setAttribute("aria-selected", String(idx === currentIdx));
-      btn.id = `sectorTab${lvl.number}`;
-
-      const numLabel = String(lvl.number).padStart(2, "0");
-      const starsText = earned > 0 ? "★".repeat(earned) + "☆".repeat(3 - earned) : `Par ${lvl.par}`;
-      btn.innerHTML = `
-        <div class="sector-tab-top">
-          <span>SECTOR ${numLabel}</span>
-          <span class="${earned > 0 ? "sector-stars" : ""}">${starsText}</span>
-        </div>
-        <div class="sector-tab-name">${lvl.name}</div>
-      `;
-      btn.addEventListener("click", () => initLevel(idx));
-      els.sectorStrip.appendChild(btn);
-      if (idx === currentIdx) activeBtn = btn;
+      btn.setAttribute("aria-selected", String(zone.id === activeZone));
+      btn.textContent = zone.range;
+      btn.addEventListener("click", () => {
+        activeZone = zone.id;
+        renderSectorPanel(false);
+      });
+      els.zoneTabs.appendChild(btn);
     });
 
-    if (activeBtn && typeof activeBtn.scrollIntoView === "function") {
-      activeBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    const zone = ZONES[activeZone];
+    const slice = LEVELS.slice(zone.start, zone.end);
+    let zoneStarSum = 0;
+    for (const lvl of slice) {
+      zoneStarSum += best[lvl.number] || 0;
     }
+    els.zoneLabel.textContent = zone.name;
+    els.zoneStars.textContent = `★ ${zoneStarSum} / ${slice.length * 3}`;
 
-    els.campaignScore.textContent = `★ ${totalStars} / ${LEVELS.length * 3}`;
+    els.sectorList.innerHTML = "";
+    let activeRow = null;
+
+    slice.forEach((lvl) => {
+      const idx = lvl.number - 1;
+      const earned = best[lvl.number] || 0;
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "sector-row";
+      row.id = `sectorRow${lvl.number}`;
+      row.setAttribute("role", "option");
+      row.setAttribute("aria-selected", String(idx === currentIdx));
+
+      const numStr = String(lvl.number).padStart(2, "0");
+      const whHtml = levelHasWormhole(lvl) ? `<span class="wh-badge" title="Wormhole sector">◎</span>` : "";
+      const rightStat =
+        earned > 0
+          ? `<span class="row-stars">${"★".repeat(earned)}${"☆".repeat(3 - earned)}</span>`
+          : `<span class="row-par">P${lvl.par}</span>`;
+
+      row.innerHTML = `
+        <span class="sector-num">#${numStr}</span>
+        <span class="sector-row-name">${lvl.name}</span>
+        <span class="sector-row-right">${whHtml}${rightStat}</span>
+      `;
+      row.addEventListener("click", () => initLevel(idx));
+      els.sectorList.appendChild(row);
+      if (idx === currentIdx) activeRow = row;
+    });
+
+    els.btnPrevSector.disabled = currentIdx <= 0;
+    els.btnNextSector.disabled = currentIdx >= LEVELS.length - 1;
+    els.jumpInput.value = String(currentIdx + 1);
+
+    if (scrollActive && activeRow && typeof activeRow.scrollIntoView === "function") {
+      activeRow.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
   }
 
   function renderBoard() {
@@ -590,12 +405,14 @@
   }
 
   function initLevel(idx) {
+    if (idx < 0 || idx >= LEVELS.length) return;
     stopDemo();
     animating = false;
     currentIdx = idx;
+    activeZone = Math.min(ZONES.length - 1, Math.floor(idx / 20));
     state = parseLevel(LEVELS[idx]);
     setStatus("Fire thrusters with WASD, Arrow keys, or swipe. Collect all ★ cores to unlock E.");
-    renderSectorTabs();
+    renderSectorPanel(true);
     renderBoard();
   }
 
@@ -623,7 +440,7 @@
     playSound("glide");
 
     let stepIdx = 1;
-    const stepDelay = Math.max(22, Math.min(46, Math.floor(180 / Math.max(1, res.path.length - 1))));
+    const stepDelay = Math.max(20, Math.min(44, Math.floor(170 / Math.max(1, res.path.length - 1))));
 
     function advance() {
       const prev = res.path[stepIdx - 1];
@@ -645,7 +462,7 @@
       if (stepIdx < res.path.length - 1) {
         renderBoard();
         stepIdx += 1;
-        setTimeout(advance, jumped ? stepDelay + 60 : stepDelay);
+        setTimeout(advance, jumped ? stepDelay + 55 : stepDelay);
         return;
       }
 
@@ -659,9 +476,9 @@
         const stars = computeStars(state.moves, state.lvl.par);
         saveBestStars(state.lvl.number, stars);
         playSound("win");
-        const suffix = currentIdx === LEVELS.length - 1 ? " All 15 sectors complete!" : "";
+        const suffix = currentIdx === LEVELS.length - 1 ? " All 100 sectors conquered!" : "";
         setStatus(`Airlock docked in ${state.moves} moves! ${"★".repeat(stars)}${"☆".repeat(3 - stars)}${suffix}`, "won");
-        renderSectorTabs();
+        renderSectorPanel(false);
       } else if (res.newlyCollected.length > 0 && state.collected.size === state.cores.size) {
         setStatus(res.warped ? "Warped and collected final core — Airlock E unlocked!" : "All energy cores online — Airlock E unlocked!");
       } else if (state.clamps.has(curKey)) {
@@ -733,7 +550,7 @@
       const dk = plan[i++];
       executeMove(dk, () => {
         if (i < plan.length && els.btnDemo.textContent === "Stop Demo") {
-          demoTimer = setTimeout(step, 260);
+          demoTimer = setTimeout(step, 240);
         } else {
           demoTimer = null;
           els.btnDemo.textContent = "Auto Demo";
@@ -741,7 +558,7 @@
       });
     }
 
-    demoTimer = setTimeout(step, 260);
+    demoTimer = setTimeout(step, 240);
   }
 
   // Event bindings
@@ -759,6 +576,20 @@
   els.btnNext.addEventListener("click", () => {
     if (currentIdx < LEVELS.length - 1) initLevel(currentIdx + 1);
   });
+  els.btnPrevSector.addEventListener("click", () => {
+    if (currentIdx > 0) initLevel(currentIdx - 1);
+  });
+  els.btnNextSector.addEventListener("click", () => {
+    if (currentIdx < LEVELS.length - 1) initLevel(currentIdx + 1);
+  });
+  els.jumpInput.addEventListener("change", () => {
+    const val = parseInt(els.jumpInput.value, 10);
+    if (!Number.isNaN(val) && val >= 1 && val <= LEVELS.length) {
+      initLevel(val - 1);
+    } else {
+      els.jumpInput.value = String(currentIdx + 1);
+    }
+  });
   els.btnSound.addEventListener("click", () => {
     soundEnabled = !soundEnabled;
     els.btnSound.textContent = soundEnabled ? "Sound: ON" : "Sound: OFF";
@@ -766,6 +597,7 @@
   });
 
   window.addEventListener("keydown", (e) => {
+    if (document.activeElement === els.jumpInput) return;
     const keyMap = {
       ArrowUp: "UP",
       w: "UP",
@@ -814,5 +646,7 @@
     }
   });
 
-  initLevel(0);
+  if (LEVELS.length > 0) {
+    initLevel(0);
+  }
 })();
