@@ -1,10 +1,14 @@
 # Antigravity Drift
 
-A zero-gravity grid puzzle game written in pure standard-library Python—complete with 5 escalating sectors, magnetic clamps, plasma hazards, star ratings, undo/restart history, and a built-in Breadth-First Search (BFS) optimal-path solver for live hints and auto-demo mode.
+[![Play Now](https://img.shields.io/badge/▶_Play_Now-Antigravity_Drift-22d3ee?style=for-the-badge)](https://ratnakumar-jv.github.io/antigravity-drift/)
+
+**[▶ Play Antigravity Drift directly in your browser](https://ratnakumar-jv.github.io/antigravity-drift/)** — no installation required!
+
+A zero-gravity grid puzzle game playable both **in the browser** and as a **pure standard-library Python CLI**—complete with 5 escalating sectors, magnetic clamps, plasma hazards, star ratings, undo/restart history, and a built-in Breadth-First Search (BFS) optimal-path solver for live hints and auto-demo mode.
 
 ## How to Play
 
-In zero gravity, firing your thrusters (`W` / `A` / `S` / `D`) sends your drift-bot (`@`) gliding in a straight line until you hit a hull wall (`#`) or engage a magnetic clamp (`+`).
+In zero gravity, firing your thrusters (`W` / `A` / `S` / `D` or Arrow keys) sends your drift-bot (`@`) gliding in a straight line until you hit a hull wall (`#`) or engage a magnetic clamp (`+`).
 
 - **Collect every energy core (`*`)** to unlock the airlock (`E`).
 - **Avoid plasma vents (`X`)**—gliding into one zaps your ship (press `U` to undo or `R` to restart).
@@ -22,9 +26,9 @@ In zero gravity, firing your thrusters (`W` / `A` / `S` / `D`) sends your drift-
 | `E` | Airlock Exit (dock here once unlocked) |
 | `#` | Hull Wall |
 
-## Quick Start
+## Play in Terminal (Python CLI)
 
-Play interactively in your terminal (zero external dependencies):
+Run interactively with zero external dependencies:
 
 ```bash
 PYTHONPATH=src python3 -m antigravity_drift
@@ -52,6 +56,10 @@ PYTHONPATH=src python3 -m antigravity_drift --level 4
 
 ```text
 antigravity-drift/
+├── docs/
+│   ├── index.html        # Standalone browser version (GitHub Pages)
+│   ├── styles.css
+│   └── game.js
 ├── pyproject.toml
 ├── src/
 │   └── antigravity_drift/
