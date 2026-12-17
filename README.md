@@ -1,13 +1,15 @@
 # Antigravity Drift
 
-[![Play Now](https://img.shields.io/badge/▶_Play_Now-Antigravity_Drift-22d3ee?style=for-the-badge)](https://ratnakumar-jv.github.io/antigravity-drift/)
+[![Play Now (Cloud Run)](https://img.shields.io/badge/▶_Play_Live-Cloud_Run-22d3ee?style=for-the-badge)](https://antigravity-drift-aetdui4mea-ue.a.run.app)
+[![Play Now (GitHub Pages)](https://img.shields.io/badge/▶_Play_Now-GitHub_Pages-34d399?style=for-the-badge)](https://ratnakumar-jv.github.io/antigravity-drift/)
 
-**[▶ Play Antigravity Drift directly in your browser](https://ratnakumar-jv.github.io/antigravity-drift/)** — no installation required!
+**[▶ Play Antigravity Drift Live](https://antigravity-drift-aetdui4mea-ue.a.run.app)** *(also mirrored on [GitHub Pages](https://ratnakumar-jv.github.io/antigravity-drift/))* — no installation required!
 
-A zero-gravity grid puzzle game playable both **in the browser** and as a **pure standard-library Python CLI**—featuring **100 BFS-verified sectors across 5 themed zones** (300 total stars), a **procedural Daily Challenge with streak tracking**, **speedrun timers with saved best times**, **Ghost Replay** of optimal BFS Par paths, thruster particle FX, plasma screen shake, and glowing core pickup bursts.
+A zero-gravity grid puzzle game playable both **in the browser** and as a **pure standard-library Python CLI**—featuring **100 BFS-verified sectors across 5 themed zones** (300 total stars), a **procedural Daily Challenge with streak tracking**, **speedrun timers with saved best times**, **Ghost Replay** of optimal BFS Par paths, thruster particle FX, plasma screen shake, glowing core pickup bursts, a **Personal Stats** panel, and a **Global Pilot Roster & Leaderboard**.
 
 ## Highlights
 
+- **Personal Stats & Global Pilot Leaderboard:** Track your own runs played, sectors cleared, win rate, plasma crashes, average moves vs. Par, and fastest clears—and sign in with Google to sync your progress and view total players, global run counts, pilot rankings, and the live Recent Runs feed.
 - **Daily Challenge & Streak:** A new deterministic, BFS-verified orbital sector generated from today's date (identical across web and Python CLI) with consecutive-day streak tracking.
 - **Speedrun Timer & Best Times:** Live precision timer (`0.00s`) per sector with saved personal best times displayed alongside star ratings.
 - **Ghost Replay (`G`):** Watch a translucent ghost bot animate the optimal BFS Par path right on the board to learn tricky rebounds and wormhole warps without losing your progress.
@@ -70,31 +72,12 @@ PYTHONPATH=src python3 -m antigravity_drift --list-levels
 PYTHONPATH=src python3 -m antigravity_drift --demo --level 100
 ```
 
-## Project Structure
+## Running Locally (Web App)
 
-```text
-antigravity-drift/
-├── docs/
-│   ├── index.html          # Standalone browser version (GitHub Pages)
-│   ├── styles.css          # Right-side 100-sector panel, FX & shake animations
-│   ├── levels.js           # 100 BFS-verified sectors
-│   ├── daily.js            # Date-seeded procedural Daily Challenge & streak logic
-│   └── game.js             # Zero-G engine, canvas particles, timer, Ghost Replay
-├── pyproject.toml
-├── src/
-│   └── antigravity_drift/
-│       ├── __init__.py
-│       ├── __main__.py
-│       ├── cli.py          # ANSI renderer, interactive loop, auto-demo
-│       ├── daily.py        # Deterministic Daily Challenge generator & streak helpers
-│       ├── game.py         # Zero-G physics, wormholes, and BFS solver
-│       ├── levels.py       # Level loader
-│       ├── levels_data.json# 100 BFS-verified puzzle sectors
-│       └── main.py         # CLI argument parser and entry point
-└── tests/
-    ├── test_daily.py       # Daily Challenge, streak, and Python/JS parity tests
-    ├── test_game.py        # Engine, wormhole, parity, and 100-level tests
-    └── test_main.py        # CLI flag tests (campaign + --daily)
+```bash
+npm install
+npm run build
+npm start
 ```
 
 ## Running Tests

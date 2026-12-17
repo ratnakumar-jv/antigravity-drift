@@ -1,0 +1,217 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// 1. Collection /players/{playerId} (ID: Firebase Auth UID, compact PII-free scalar summary for global roster):
+//    - ownerId: string (required, immutable, == playerId == request.auth.uid, 1..128 chars)
+//    - displayName: string (required, 1..60 chars, no email/PII)
+//    - totalRuns: int (required, 0..1000000)
+//    - totalClears: int (required, 0..1000000, <= totalRuns)
+//    - totalCrashes: int (required, 0..1000000)
+//    - totalStars: int (required, 0..300, sectorsCleared <= totalStars <= sectorsCleared * 3)
+//    - sectorsCleared: int (required, 0..100)
+//    - totalMovesOnClears: int (required, 0..10000000)
+//    - totalParOnClears: int (required, 0..10000000)
+//    - currentStreak: int (required, 0..10000)
+//    - bestStreak: int (required, 0..10000, >= currentStreak)
+//    - lastCompletedDaily: string (required, empty or YYYY-MM-DD)
+//    - fastestClearMs: int (required, 0 or 10..3600000)
+//    - updatedAt: timestamp (required, == request.time server clock)
+//
+// 2. Subcollection /players/{playerId}/private/progress (owner-only detailed progress maps):
+//    - ownerId: string (required, immutable, == playerId == request.auth.uid, 1..128 chars)
+//    - sectorStars: map (required, <= 100 entries)
+//    - sectorTimes: map (required, <= 100 entries)
+//    - dailyRecords: map (required, <= 60 entries)
+//    - updatedAt: timestamp (required, == request.time server clock)
+//
+// 3. Collection /runs/{runId} (ID: auto-generated immutable completed run log):
+//    - ownerId: string (required, immutable, == request.auth.uid, 1..128 chars)
+//    - playerName: string (required, 1..60 chars, no email/PII)
+//    - mode: string (required, 'campaign' or 'daily')
+//    - sectorNumber: int (required, 0 for daily, 1..100 for campaign)
+//    - sectorName: string (required, 1..80 chars)
+//    - moves: int (required, 1..999)
+//    - par: int (required, 1..100)
+//    - stars: int (required, 1..3, consistent with moves vs par)
+//    - timeMs: int (required, 10..3600000)
+//    - createdAt: timestamp (required, == request.time server clock)
+//
+// Access Matrix:
+// - /players/{playerId}:
+//     get, list: any signed-in user (compact scalar roster & leaderboard; gated on auth)
+//     create: owner only (request.auth.uid == playerId && data.ownerId == playerId) + full schema + server clock
+//     update: owner only + ownerId == playerId + immutable ownerId + full schema + server clock
+//     delete: owner only
+// - /players/{playerId}/private/progress:
+//     get, delete: owner only (isOwner(playerId))
+//     list: denied (single known document 'progress')
+//     create: owner only + ownerId == playerId + full schema + server clock
+//     update: owner only + ownerId == playerId + immutable ownerId + full schema + server clock
+// - /runs/{runId}:
+//     get, list: any signed-in user (global recent runs feed; gated on auth)
+//     create: signed-in owner (data.ownerId == request.auth.uid) + full schema + server clock
+//     update: denied (immutable run log)
+//     delete: document owner only (resource != null && resource.data.ownerId == request.auth.uid)
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && resource != null && resource.data.ownerId == request.auth.uid;
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isNonEmptyString(val, maxLen) {
+      return val is string && val.size() >= 1 && val.size() <= maxLen;
+    }
+
+    function isIntInRange(val, minVal, maxVal) {
+      return val is int && val >= minVal && val <= maxVal;
+    }
+
+    function isValidOptionalIsoDate(val) {
+      return val is string && (val.size() == 0 || (val.size() == 10 && val.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')));
+    }
+
+    function isValidPlayerProfile(data) {
+      let allowed = [
+        'ownerId',
+        'displayName',
+        'totalRuns',
+        'totalClears',
+        'totalCrashes',
+        'totalStars',
+        'sectorsCleared',
+        'totalMovesOnClears',
+        'totalParOnClears',
+        'currentStreak',
+        'bestStreak',
+        'lastCompletedDaily',
+        'fastestClearMs',
+        'updatedAt'
+      ];
+      return hasRequiredFields(data, allowed)
+        && hasOnlyAllowedFields(data, allowed)
+        && isNonEmptyString(data.ownerId, 128)
+        && isNonEmptyString(data.displayName, 60)
+        && isIntInRange(data.totalRuns, 0, 1000000)
+        && isIntInRange(data.totalClears, 0, 1000000)
+        && data.totalClears <= data.totalRuns
+        && isIntInRange(data.totalCrashes, 0, 1000000)
+        && isIntInRange(data.sectorsCleared, 0, 100)
+        && isIntInRange(data.totalStars, 0, 300)
+        && data.totalStars >= data.sectorsCleared
+        && data.totalStars <= data.sectorsCleared * 3
+        && isIntInRange(data.totalMovesOnClears, 0, 10000000)
+        && isIntInRange(data.totalParOnClears, 0, 10000000)
+        && isIntInRange(data.currentStreak, 0, 10000)
+        && isIntInRange(data.bestStreak, 0, 10000)
+        && data.currentStreak <= data.bestStreak
+        && isValidOptionalIsoDate(data.lastCompletedDaily)
+        && (data.fastestClearMs == 0 || isIntInRange(data.fastestClearMs, 10, 3600000))
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidPlayerProgress(data) {
+      let allowed = [
+        'ownerId',
+        'sectorStars',
+        'sectorTimes',
+        'dailyRecords',
+        'updatedAt'
+      ];
+      return hasRequiredFields(data, allowed)
+        && hasOnlyAllowedFields(data, allowed)
+        && isNonEmptyString(data.ownerId, 128)
+        && data.sectorStars is map && data.sectorStars.size() <= 100
+        && data.sectorTimes is map && data.sectorTimes.size() <= 100
+        && data.dailyRecords is map && data.dailyRecords.size() <= 60
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidRunRecord(data) {
+      let allowed = [
+        'ownerId',
+        'playerName',
+        'mode',
+        'sectorNumber',
+        'sectorName',
+        'moves',
+        'par',
+        'stars',
+        'timeMs',
+        'createdAt'
+      ];
+      return hasRequiredFields(data, allowed)
+        && hasOnlyAllowedFields(data, allowed)
+        && isNonEmptyString(data.ownerId, 128)
+        && isNonEmptyString(data.playerName, 60)
+        && (data.mode == 'campaign' || data.mode == 'daily')
+        && isIntInRange(data.sectorNumber, 0, 100)
+        && ((data.mode == 'daily' && data.sectorNumber == 0) || (data.mode == 'campaign' && data.sectorNumber >= 1))
+        && isNonEmptyString(data.sectorName, 80)
+        && isIntInRange(data.moves, 1, 999)
+        && isIntInRange(data.par, 1, 100)
+        && isIntInRange(data.stars, 1, 3)
+        && ((data.moves <= data.par && data.stars == 3)
+          || (data.moves > data.par && data.moves <= data.par + 2 && data.stars == 2)
+          || (data.moves > data.par + 2 && data.stars == 1))
+        && isIntInRange(data.timeMs, 10, 3600000)
+        && data.createdAt is timestamp
+        && data.createdAt == request.time;
+    }
+
+    match /players/{playerId} {
+      allow get, list: if isAuthenticated();
+      allow create: if isOwner(playerId)
+        && request.resource.data.ownerId == playerId
+        && isValidPlayerProfile(request.resource.data);
+      allow update: if isOwner(playerId)
+        && request.resource.data.ownerId == playerId
+        && areImmutableFieldsUnchanged(['ownerId'])
+        && isValidPlayerProfile(request.resource.data);
+      allow delete: if isOwner(playerId);
+
+      match /private/progress {
+        allow get, delete: if isOwner(playerId);
+        allow list: if false;
+        allow create: if isOwner(playerId)
+          && request.resource.data.ownerId == playerId
+          && isValidPlayerProgress(request.resource.data);
+        allow update: if isOwner(playerId)
+          && request.resource.data.ownerId == playerId
+          && areImmutableFieldsUnchanged(['ownerId'])
+          && isValidPlayerProgress(request.resource.data);
+      }
+    }
+
+    match /runs/{runId} {
+      allow get, list: if isAuthenticated();
+      allow create: if isAuthenticated()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidRunRecord(request.resource.data);
+      allow update: if false;
+      allow delete: if isDocOwner();
+    }
+  }
+}
