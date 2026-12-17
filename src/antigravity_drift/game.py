@@ -65,6 +65,7 @@ class MoveOutcome:
     status: str  # "playing" | "won" | "crashed"
     path: tuple[Position, ...]
     collected_this_move: tuple[Position, ...]
+    warped: bool
     message: str
 
 
@@ -88,6 +89,7 @@ class GameState:
         self.hazards: set[Position] = set()
         self.clamps: set[Position] = set()
         self.all_cores: set[Position] = set()
+        wormhole_list: list[Position] = []
         self.start: Position | None = None
         self.exit_pos: Position | None = None
 
@@ -106,6 +108,8 @@ class GameState:
                     self.hazards.add(pos)
                 elif ch == "+":
                     self.clamps.add(pos)
+                elif ch == "O":
+                    wormhole_list.append(pos)
                 elif ch == "E":
                     self.exit_pos = pos
                 elif ch != ".":
@@ -113,6 +117,17 @@ class GameState:
 
         if self.start is None or self.exit_pos is None:
             raise ValueError(f"Level {level.number} must define '@' start and 'E' exit.")
+
+        if len(wormhole_list) not in (0, 2):
+            raise ValueError(
+                f"Level {level.number} must define either 0 or 2 'O' wormhole tiles."
+            )
+
+        self.wormholes: dict[Position, Position] = {}
+        if len(wormhole_list) == 2:
+            w1, w2 = wormhole_list
+            self.wormholes[w1] = w2
+            self.wormholes[w2] = w1
 
         self.position: Position = self.start
         self.collected_cores: set[Position] = set()
@@ -166,13 +181,21 @@ class GameState:
         start_pos: Position,
         collected: frozenset[Position],
         direction: Direction,
-    ) -> tuple[Position, frozenset[Position], str, tuple[Position, ...], tuple[Position, ...]]:
-        """Pure physics simulation of a single zero-G thrust."""
+    ) -> tuple[
+        Position,
+        frozenset[Position],
+        str,
+        tuple[Position, ...],
+        tuple[Position, ...],
+        bool,
+    ]:
+        """Pure physics simulation of a single zero-G thrust (including wormhole warps)."""
         r, c = start_pos
         path: list[Position] = [start_pos]
         cur_collected = set(collected)
         newly_collected: list[Position] = []
         status = "playing"
+        warped = False
 
         while True:
             nr, nc = r + direction.dr, c + direction.dc
@@ -198,7 +221,20 @@ class GameState:
             if nxt in self.clamps:
                 break
 
-        return (r, c), frozenset(cur_collected), status, tuple(path), tuple(newly_collected)
+            if nxt in self.wormholes and not warped:
+                warped = True
+                dest = self.wormholes[nxt]
+                r, c = dest
+                path.append(dest)
+
+        return (
+            (r, c),
+            frozenset(cur_collected),
+            status,
+            tuple(path),
+            tuple(newly_collected),
+            warped,
+        )
 
     def move(self, direction: Direction) -> MoveOutcome:
         """Thrust in a direction until blocked, clamped, zapped, or docked."""
@@ -208,21 +244,30 @@ class GameState:
                 status=self.status,
                 path=(self.position,),
                 collected_this_move=(),
+                warped=False,
                 message="Sector already ended. Press R to restart or U to undo.",
             )
 
-        new_pos, new_collected, new_status, path, newly_collected = self._simulate_glide(
+        (
+            new_pos,
+            new_collected,
+            new_status,
+            path,
+            newly_collected,
+            warped,
+        ) = self._simulate_glide(
             self.position,
             frozenset(self.collected_cores),
             direction,
         )
 
-        if new_pos == self.position and new_status == "playing":
+        if new_pos == self.position and new_status == "playing" and not warped:
             return MoveOutcome(
                 moved=False,
                 status="playing",
                 path=(self.position,),
                 collected_this_move=(),
+                warped=False,
                 message=f"Blocked by hull to the {direction.label.lower()}!",
             )
 
@@ -249,12 +294,15 @@ class GameState:
         elif newly_collected:
             count = len(newly_collected)
             noun = "core" if count == 1 else "cores"
+            prefix = "Warped through wormhole and collected" if warped else "Collected"
             if self.exit_unlocked:
-                msg = f"Collected {count} {noun}! All cores online — Airlock E unlocked!"
+                msg = f"{prefix} {count} {noun}! All cores online — Airlock E unlocked!"
             else:
-                msg = f"Collected {count} {noun}! {self.remaining_cores} remaining."
+                msg = f"{prefix} {count} {noun}! {self.remaining_cores} remaining."
         elif new_pos in self.clamps:
-            msg = "Magnetic clamp engaged."
+            msg = "Warped and engaged magnetic clamp." if warped else "Magnetic clamp engaged."
+        elif warped:
+            msg = f"Warped through wormhole drifting {direction.label.lower()}!"
         else:
             msg = f"Drifted {len(path) - 1} cells {direction.label.lower()}."
 
@@ -263,6 +311,7 @@ class GameState:
             status=new_status,
             path=path,
             collected_this_move=newly_collected,
+            warped=warped,
             message=msg,
         )
 
@@ -288,7 +337,7 @@ def solve_from(
     while queue:
         pos, cores, path = queue.popleft()
         for direction in Direction:
-            nxt_pos, nxt_cores, status, _, _ = state._simulate_glide(pos, cores, direction)
+            nxt_pos, nxt_cores, status, _, _, _ = state._simulate_glide(pos, cores, direction)
             if status == "crashed":
                 continue
             nxt_path = [*path, direction]
