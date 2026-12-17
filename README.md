@@ -4,7 +4,14 @@
 
 **[▶ Play Antigravity Drift directly in your browser](https://ratnakumar-jv.github.io/antigravity-drift/)** — no installation required!
 
-A zero-gravity grid puzzle game playable both **in the browser** and as a **pure standard-library Python CLI**—complete with **100 BFS-verified sectors across 5 themed zones** (300 total stars), magnetic clamps, momentum-preserving quantum wormholes, plasma hazards, undo/restart history, and a built-in Breadth-First Search (BFS) optimal-path solver for live hints and auto-demo mode.
+A zero-gravity grid puzzle game playable both **in the browser** and as a **pure standard-library Python CLI**—featuring **100 BFS-verified sectors across 5 themed zones** (300 total stars), a **procedural Daily Challenge with streak tracking**, **speedrun timers with saved best times**, **Ghost Replay** of optimal BFS Par paths, thruster particle FX, plasma screen shake, and glowing core pickup bursts.
+
+## Highlights
+
+- **Daily Challenge & Streak:** A new deterministic, BFS-verified orbital sector generated from today's date (identical across web and Python CLI) with consecutive-day streak tracking.
+- **Speedrun Timer & Best Times:** Live precision timer (`0.00s`) per sector with saved personal best times displayed alongside star ratings.
+- **Ghost Replay (`G`):** Watch a translucent ghost bot animate the optimal BFS Par path right on the board to learn tricky rebounds and wormhole warps without losing your progress.
+- **Visual Polish:** Canvas thruster particle trails, glowing amber core pickup bursts, teal wormhole warp rings, and screen shake on plasma hits.
 
 ## Campaign Zones (100 Sectors)
 
@@ -21,8 +28,8 @@ In zero gravity, firing your thrusters (`W` / `A` / `S` / `D` or Arrow keys) sen
 - **Collect every energy core (`*`)** to unlock the airlock (`E`).
 - **Warp through linked wormholes (`O`)** to teleport across sealed bulkheads while preserving your drift direction.
 - **Avoid plasma vents (`X`)**—gliding into one zaps your ship (press `U` to undo or `R` to restart).
-- **Beat or match Par** for a 3-star rating (`***`).
-- **Stuck?** Press `H` to ask the built-in BFS nav computer for the exact next optimal move.
+- **Beat or match Par** for a 3-star rating (`***`) and set a personal best time.
+- **Stuck?** Press `H` for a single optimal move hint, or `G` to watch the full **Ghost Replay**.
 
 ### Tile Legend
 
@@ -44,22 +51,23 @@ Run interactively with zero external dependencies:
 PYTHONPATH=src python3 -m antigravity_drift
 ```
 
-List all 100 sectors:
+Play today's **Daily Challenge** in your terminal:
+
+```bash
+PYTHONPATH=src python3 -m antigravity_drift --daily
+```
+
+Auto-play today's Daily Challenge (or a specific date):
+
+```bash
+PYTHONPATH=src python3 -m antigravity_drift --daily-date 2026-12-17 --demo
+```
+
+List all 100 campaign sectors or auto-play any sector (1–100):
 
 ```bash
 PYTHONPATH=src python3 -m antigravity_drift --list-levels
-```
-
-Watch the BFS solver auto-play any sector (1–100):
-
-```bash
 PYTHONPATH=src python3 -m antigravity_drift --demo --level 100
-```
-
-Start on a specific sector:
-
-```bash
-PYTHONPATH=src python3 -m antigravity_drift --level 42
 ```
 
 ## Project Structure
@@ -68,22 +76,25 @@ PYTHONPATH=src python3 -m antigravity_drift --level 42
 antigravity-drift/
 ├── docs/
 │   ├── index.html          # Standalone browser version (GitHub Pages)
-│   ├── styles.css          # Layout with right-side 100-sector browser
+│   ├── styles.css          # Right-side 100-sector panel, FX & shake animations
 │   ├── levels.js           # 100 BFS-verified sectors
-│   └── game.js             # Animated zero-G engine & BFS solver
+│   ├── daily.js            # Date-seeded procedural Daily Challenge & streak logic
+│   └── game.js             # Zero-G engine, canvas particles, timer, Ghost Replay
 ├── pyproject.toml
 ├── src/
 │   └── antigravity_drift/
 │       ├── __init__.py
 │       ├── __main__.py
 │       ├── cli.py          # ANSI renderer, interactive loop, auto-demo
+│       ├── daily.py        # Deterministic Daily Challenge generator & streak helpers
 │       ├── game.py         # Zero-G physics, wormholes, and BFS solver
 │       ├── levels.py       # Level loader
 │       ├── levels_data.json# 100 BFS-verified puzzle sectors
 │       └── main.py         # CLI argument parser and entry point
 └── tests/
+    ├── test_daily.py       # Daily Challenge, streak, and Python/JS parity tests
     ├── test_game.py        # Engine, wormhole, parity, and 100-level tests
-    └── test_main.py        # CLI flag tests
+    └── test_main.py        # CLI flag tests (campaign + --daily)
 ```
 
 ## Running Tests

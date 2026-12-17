@@ -27,6 +27,15 @@ class TestMainCLI(unittest.TestCase):
             self.assertEqual(exit_code, 0)
             self.assertIn("Airlock docked in", buf.getvalue())
 
+    def test_cli_daily_demo(self) -> None:
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            exit_code = main(["--daily-date", "2026-12-17", "--demo", "--no-color"])
+        self.assertEqual(exit_code, 0)
+        output = buf.getvalue()
+        self.assertIn("Daily Drift · 2026-12-17", output)
+        self.assertIn("Airlock docked in", output)
+
 
 if __name__ == "__main__":
     unittest.main()

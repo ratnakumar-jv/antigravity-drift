@@ -5,11 +5,12 @@ from __future__ import annotations
 import argparse
 
 from .cli import play_interactive, run_demo
+from .daily import generate_daily_level
 from .levels import LEVELS
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Parse CLI arguments and launch Antigravity Drift (or demo/list mode)."""
+    """Parse CLI arguments and launch Antigravity Drift (campaign or Daily Challenge)."""
     parser = argparse.ArgumentParser(
         prog="antigravity-drift",
         description="Antigravity Drift — a zero-gravity grid puzzle game in pure Python.",
@@ -23,9 +24,19 @@ def main(argv: list[str] | None = None) -> int:
         help=f"Starting sector number (1-{len(LEVELS)}, default: 1)",
     )
     parser.add_argument(
+        "--daily",
+        action="store_true",
+        help="Play today's procedural BFS-verified Daily Challenge sector.",
+    )
+    parser.add_argument(
+        "--daily-date",
+        metavar="YYYY-MM-DD",
+        help="Generate the Daily Challenge for a specific ISO date (implies --daily).",
+    )
+    parser.add_argument(
         "--demo",
         action="store_true",
-        help="Auto-play the BFS-optimal solution for the chosen sector.",
+        help="Auto-play the BFS-optimal solution for the chosen sector or Daily Challenge.",
     )
     parser.add_argument(
         "--list-levels",
@@ -44,6 +55,18 @@ def main(argv: list[str] | None = None) -> int:
         for lvl in LEVELS:
             print(f"  {lvl.number}. {lvl.name} (Par {lvl.par}) — {lvl.subtitle}")
         return 0
+
+    if args.daily or args.daily_date:
+        daily_lvl = generate_daily_level(args.daily_date)
+        if args.demo:
+            return run_demo(
+                level=daily_lvl,
+                use_color=not args.no_color,
+            )
+        return play_interactive(
+            daily_level=daily_lvl,
+            use_color=False if args.no_color else None,
+        )
 
     if args.demo:
         return run_demo(
